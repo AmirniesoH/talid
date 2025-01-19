@@ -23,4 +23,7 @@ if __name__=="__main__":
                                     args.intersection_threshold
                                     )
     
-    layout_detector.inference_detector(args.input, args.only_text)
+    message = layout_detector.inference_detector(args.input, args.only_text)
+
+    with open("stdout.txt", 'w') as out_file :
+        out_file.write(message)

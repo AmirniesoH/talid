@@ -128,6 +128,11 @@
                "img": "output_with_postprocessed_bboxes.png"
             }
          }
+      },
+      {
+         "type": "text_file",
+         "contents": "stdout.txt",
+         "label": "<h3>Additional Info</h3>"
       }
    ],
    "archive": {

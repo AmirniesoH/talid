@@ -110,6 +110,10 @@ class LayoutDetection():
         layout_elements = self.model.detect(image) # Predict layout detections
         df_layout_elements = layout_elements.to_dataframe(enforce_same_type=True) # Convert to datframe 
 
+        if df_layout_elements.empty:
+            message = "There are no detections"
+            return message
+            
 
         bboxes = torch.tensor(df_layout_elements[['x_1','y_1','x_2','y_2']].values, dtype=torch.float32)
         scores = torch.tensor(df_layout_elements['score'].values, dtype=torch.float32)
@@ -188,6 +192,8 @@ class LayoutDetection():
         detected_image_with_filtered_bboxes_by_nms.save(f"output_with_filtered_bboxes_by_nms{format}")
         detected_image_with_postprocessed_bboxes.save(f"output_with_postprocessed_bboxes{format}")
 
+        message="Done successfully"
+        return message
     
     def draw_bboxes(self, image: Image, bboxes : torch.Tensor, labels_indices : torch.Tensor, scores : torch.Tensor = None, show_label: bool = True, only_text: bool= False):
         """
