@@ -1,156 +1,156 @@
 {
-    "general": {
-       "demo_title": "Layout Detection",
-       "requirements": "docker"
-    },
-    "build": {
-       "url": "git@github.com:AmirniesoH/IPOL_Layout_Detection.git",
-       "rev": "origin/main",
-       "dockerfile": ".ipol/Dockerfile"
-    },
-    "inputs": [
-       {
-          "description": "input",
-          "max_pixels": "5000*5000",
-          "dtype": "x8i",
-          "ext": ".png",
-          "type": "image",
-          "forbid_preprocess": true
-       }
-    ],
-    "params": [
-       {
-          "id": "dataset_index",
-          "label": "Dataset",
-          "comments": "The dataset on which the network is trained",
-          "type": "selection_collapsed",
-          "default_value": 0,
-          "values": {
-             "PrimaLayout": 0,
-             "PubLayNet": 1
-          }
-       },
-       {
-          "id": "model_index",
-          "label": "Model",
-          "comments": "The model for detection",
-          "type": "selection_collapsed",
-          "visible": "params.dataset_index==1",
-          "default_value": 0,
-          "values": {
-             "faster_rcnn_R_50_FPN_3x": 0,
-             "mask_rcnn_R_50_FPN_3x": 1,
-             "mask_rcnn_X_101_32x8d_FPN_3x": 2
-          }
-       },
-       {
-          "id": "confidence_threshold",
-          "label": "Confidence threshold",
-          "comments": "confidence threshold for detection",
-          "type": "range",
-          "values": {
-             "default": 0.3,
-             "max": 1,
-             "min": 0,
-             "step": 0.0001
-          }
-       },
-       {
-          "id": "nms_threshold",
-          "label": "NMS threshold",
-          "comments": "nms hreshold to perform nms",
-          "type": "range",
-          "values": {
-             "default": 0.5,
-             "max": 1,
-             "min": 0,
-             "step": 0.0001
-          }
-       },
-       {
-          "id": "iou_threshold",
-          "label": "Iou threshold",
-          "comments": "IoU threshold to cluster bounding boxes and merge them",
-          "type": "range",
-          "values": {
-             "default": 0.5,
-             "max": 1,
-             "min": 0,
-             "step": 0.0001
-          }
-       },
-       {
-          "id": "delta_varience_threshold",
-          "label": "Delta varience threshold",
-          "comments": "Delta variance threshold to determine optimal margins for removing insignificant regions from bounding boxes.",
-          "type": "range",
-          "values": {
-             "default": 0.01,
-             "max": 0.5,
-             "min": 0,
-             "step": 0.0001
-          }
-       },
-       {
-          "id": "intersection_threshold",
-          "label": "Intersection threshold",
-          "comments": "Intersection threshold to remove the bounding boxes with high overlap.",
-          "type": "range",
-          "values": {
-             "default": 0.95,
-             "max": 0.1,
-             "min": 0,
-             "step": 0.0001
-          }
-       },
-       {
-          "id": "only_text",
-          "label": "only text",
-          "comments": "If true, display only bounding boxes with text labels",
-          "type": "checkbox",
-          "default_value": true
-       }
-    ],
-    "results": [
-       {
-          "type": "gallery",
-          "contents": {
-             "Input": {
-                "img": "input_0.png"
-             },
-             "Image With All BBoxes": {
-                "img": "output_with all_bboxes.png"
-             },
-             "Image With Filtered BBoxes By NMS": {
-                "img": "output_with_filtered_bboxes_by_nms.png"
-             },
-             "Image With Postprocessed BBoxes": {
-                "img": "output_with_postprocessed_bboxes.png"
-             }
-          }
-       }
-    ],
-    "archive": {
-       "enable_reconstruct": true,
-       "files": {
-          "input_0.png": "Input image",
-          "output_with all_bboxes.png": "Output With All BBoxes",
-          "output_with_filtered_bboxes_by_nms.png": "Output With Filtered BBoxes By NMS",
-          "output_with_postprocessed_bboxes.png": "Output With Postprocessed BBoxes"
-       },
-       "info": {
-          "run_time": "run time"
-       },
-       "params": [
-          "dataset_name",
-          "model_name",
-          "confidence_threshold",
-          "nms_threshold",
-          "iou_threshold",
-          "delta_varience_threshold",
-          "intersection_threshold",
-          "only_text"
-       ]
-    },
-    "run": "python $bin/main.py --input $input_0 --dataset_name $dataset_index --model_name $model_index --confidence_threshold $confidence_threshold --nms_threshold $nms_threshold --iou_threshold $iou_threshold --delta_varience_threshold $delta_varience_threshold --intersection_threshold $intersection_threshold --only_text $only_text"
- }
+   "general": {
+      "demo_title": "Layout Detection",
+      "requirements": "docker"
+   },
+   "build": {
+      "url": "git@github.com:AmirniesoH/IPOL_Layout_Detection.git",
+      "rev": "origin/main",
+      "dockerfile": ".ipol/Dockerfile"
+   },
+   "inputs": [
+      {
+         "description": "input",
+         "max_pixels": "5000*5000",
+         "dtype": "x8i",
+         "ext": ".png",
+         "type": "image",
+         "forbid_preprocess": true
+      }
+   ],
+   "params": [
+      {
+         "id": "dataset_index",
+         "label": "Dataset",
+         "comments": "The dataset on which the network is trained",
+         "type": "selection_collapsed",
+         "default_value": 0,
+         "values": {
+            "PrimaLayout": 0,
+            "PubLayNet": 1
+         }
+      },
+      {
+         "id": "model_index",
+         "label": "Model",
+         "comments": "The model for detection",
+         "type": "selection_collapsed",
+         "visible": "params.dataset_index==1",
+         "default_value": 0,
+         "values": {
+            "faster_rcnn_R_50_FPN_3x": 0,
+            "mask_rcnn_R_50_FPN_3x": 1,
+            "mask_rcnn_X_101_32x8d_FPN_3x": 2
+         }
+      },
+      {
+         "id": "confidence_threshold",
+         "label": "Confidence threshold",
+         "comments": "confidence threshold for detection",
+         "type": "range",
+         "values": {
+            "default": 0.3,
+            "max": 1,
+            "min": 0,
+            "step": 0.0001
+         }
+      },
+      {
+         "id": "nms_threshold",
+         "label": "NMS threshold",
+         "comments": "nms hreshold to perform nms",
+         "type": "range",
+         "values": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "step": 0.0001
+         }
+      },
+      {
+         "id": "iou_threshold",
+         "label": "Iou threshold",
+         "comments": "IoU threshold to cluster bounding boxes and merge them",
+         "type": "range",
+         "values": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "step": 0.0001
+         }
+      },
+      {
+         "id": "delta_varience_threshold",
+         "label": "Delta varience threshold",
+         "comments": "Delta variance threshold to determine optimal margins for removing insignificant regions from bounding boxes.",
+         "type": "range",
+         "values": {
+            "default": 0.01,
+            "max": 0.5,
+            "min": 0,
+            "step": 0.0001
+         }
+      },
+      {
+         "id": "intersection_threshold",
+         "label": "Intersection threshold",
+         "comments": "Intersection threshold to remove the bounding boxes with high overlap.",
+         "type": "range",
+         "values": {
+            "default": 0.95,
+            "max": 1.0,
+            "min": 0.0,
+            "step": 0.0001
+         }
+      },
+      {
+         "id": "only_text",
+         "label": "only text",
+         "comments": "If true, display only bounding boxes with text labels",
+         "type": "checkbox",
+         "default_value": false
+      }
+   ],
+   "results": [
+      {
+         "type": "gallery",
+         "contents": {
+            "Input": {
+               "img": "input_0.png"
+            },
+            "Image With All BBoxes": {
+               "img": "output_with_all_bboxes.png"
+            },
+            "Image With Filtered BBoxes By NMS": {
+               "img": "output_with_filtered_bboxes_by_nms.png"
+            },
+            "Image With Postprocessed BBoxes": {
+               "img": "output_with_postprocessed_bboxes.png"
+            }
+         }
+      }
+   ],
+   "archive": {
+      "enable_reconstruct": true,
+      "files": {
+         "input_0.png": "Input image",
+         "output_with all_bboxes.png": "Output With All BBoxes",
+         "output_with_filtered_bboxes_by_nms.png": "Output With Filtered BBoxes By NMS",
+         "output_with_postprocessed_bboxes.png": "Output With Postprocessed BBoxes"
+      },
+      "info": {
+         "run_time": "run time"
+      },
+      "params": [
+         "dataset_name",
+         "model_name",
+         "confidence_threshold",
+         "nms_threshold",
+         "iou_threshold",
+         "delta_varience_threshold",
+         "intersection_threshold",
+         "only_text"
+      ]
+   },
+   "run": "python $bin/main.py --input $input_0 --dataset_index $dataset_index --model_index $model_index --confidence_threshold $confidence_threshold --nms_threshold $nms_threshold --iou_threshold $iou_threshold --delta_varience_threshold $delta_varience_threshold --intersection_threshold $intersection_threshold $only_text"
+}
