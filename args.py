@@ -20,7 +20,7 @@ def make_parser():
     parser.add_argument("--delta_varience_threshold", type=float, default=0.01, help="delta varience threshold to determine optimal margin")
     parser.add_argument("--intersection_threshold", type=float, default=0.95, help="intersection threshold to drop high overlap bboxes")
     
-    parser.add_argument("--only_text", type=bool, default=False, help="if True, display only text bounding boxes")
+    parser.add_argument("--only_text", action="store_true", help="if True, display only text bounding boxes")
 
     parser.add_argument("--device", default="cpu", type=str, help="device to run our model, can either be cpu or gpu",)
     
