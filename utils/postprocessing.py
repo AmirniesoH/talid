@@ -97,7 +97,8 @@ def cluster_detections_by_nms(bboxes : torch.Tensor, scores: torch.Tensor, iou_t
             iou = box_iou(bboxes[indices[0]].unsqueeze(0), bboxes[indices])
             overlapped = torch.nonzero( iou[0] > iou_threshold ).squeeze(1)
             non_overlapped = torch.nonzero( iou[0] < iou_threshold ).squeeze(1)
-            clusters.append(bboxes[indices[overlapped]])
+            if overlapped.numel()!=0:
+                clusters.append(bboxes[indices[overlapped]])
             indices = indices[non_overlapped]
 
     return clusters

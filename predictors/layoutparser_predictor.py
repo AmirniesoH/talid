@@ -111,77 +111,102 @@ class LayoutDetection():
         df_layout_elements = layout_elements.to_dataframe(enforce_same_type=True) # Convert to datframe 
 
         if df_layout_elements.empty:
-            message = "There are no detections"
-            return message
+
+            bboxes = torch.tensor([])
+            label_indices = torch.tensor([])
+
+            filtered_bboxes_by_nms = bboxes
+            filtered_scores_by_nms = torch.tensor([])
+            filtered_label_indices_by_nms = label_indices
+
+            postprocessed_bboxes = bboxes
+            postprocessed_label_indices = label_indices
+
+            message = "Warning: There are no detections"
+
+        else :
+
+            bboxes = torch.tensor(df_layout_elements[['x_1','y_1','x_2','y_2']].values, dtype=torch.float32)
+            scores = torch.tensor(df_layout_elements['score'].values, dtype=torch.float32)
+            bboxes = torch.tensor(df_layout_elements[['x_1','y_1','x_2','y_2']].values, dtype=torch.float32)
+            label_indices = torch.tensor(df_layout_elements['type'].values, dtype=torch.float32)
+
+            # performing non-max-supression on bboxes
+            filtered_idx = perform_nms(bboxes, scores , label_indices, self.nms_threshold)
+            filtered_bboxes_by_nms = bboxes[filtered_idx]
+            filtered_scores_by_nms = scores[filtered_idx]
+            filtered_label_indices_by_nms = label_indices[filtered_idx]
             
 
-        bboxes = torch.tensor(df_layout_elements[['x_1','y_1','x_2','y_2']].values, dtype=torch.float32)
-        scores = torch.tensor(df_layout_elements['score'].values, dtype=torch.float32)
-        label_indices = torch.tensor(df_layout_elements['type'].values, dtype=torch.float32)
-
-        # performing non-max-supression on bboxes
-        filtered_idx = perform_nms(bboxes, scores , label_indices, self.nms_threshold)
-        filtered_bboxes_by_nms = bboxes[filtered_idx]
-        filtered_scores_by_nms = scores[filtered_idx]
-        filtered_label_indices_by_nms = label_indices[filtered_idx]
-        
-
-        # postprocessing
-        margin_coordinates = determine_optimal_margin(image, self.delta_varience_threshold)
+            # postprocessing
+            margin_coordinates = determine_optimal_margin(image, self.delta_varience_threshold)
 
 
-        postprocessed_bboxes = []  
-        postprocessed_label_indices = []
+            postprocessed_bboxes = []  
+            postprocessed_label_indices = []
 
-        for (label, detections) in df_layout_elements.groupby('type'):
-        
-            bboxes_per_label = torch.tensor(detections[['x_1','y_1','x_2','y_2']].values, dtype=torch.float32)
-            scores_per_label = torch.tensor(detections['score'].values, dtype=torch.float32)
-    
-            clusters = cluster_detections_by_nms(bboxes_per_label, scores_per_label, self.iou_threshold)            
+            for (label, detections) in df_layout_elements.groupby('type'):
             
-            postprocessed_label_indices_per_label = torch.tensor(detections['type'].values, dtype=torch.float32)
-            postprocessed_bboxes_per_label = []
+                bboxes_per_label = torch.tensor(detections[['x_1','y_1','x_2','y_2']].values, dtype=torch.float32)
+                scores_per_label = torch.tensor(detections['score'].values, dtype=torch.float32)
+        
+                clusters = cluster_detections_by_nms(bboxes_per_label, scores_per_label, self.iou_threshold)            
+                
+                postprocessed_label_indices_per_label = torch.tensor(detections['type'].values, dtype=torch.float32)
+                postprocessed_bboxes_per_label = []
 
-            # agregating bboxes in each cluster
-            for cluster in clusters:
-                aggregated_bbox = aggregate_bboxes(cluster)
-                postprocessed_bboxes_per_label.append(aggregated_bbox)
+                
+                # handling error
+                if len(clusters) == 0:
+                    continue
 
-            postprocessed_bboxes_per_label = torch.stack(postprocessed_bboxes_per_label)
-                      
-           # dropping high overlap bboxes per label
-            filtered_idx = identity_high_overlap_bboxes(postprocessed_bboxes_per_label, self.intersection_threshold)
-            postprocessed_bboxes_per_label= postprocessed_bboxes_per_label[filtered_idx]
-            postprocessed_label_indices_per_label=postprocessed_label_indices_per_label[filtered_idx]
+                # agregating bboxes in each cluster
+                for cluster in clusters:
+                    aggregated_bbox = aggregate_bboxes(cluster)
+                    postprocessed_bboxes_per_label.append(aggregated_bbox)
 
-            # updating bboxes based on the margin
-            postprocessed_bboxes_per_label = update_bboxes_based_on_margin(postprocessed_bboxes_per_label, margin_coordinates)
+                postprocessed_bboxes_per_label = torch.stack(postprocessed_bboxes_per_label)
+                        
+            # dropping high overlap bboxes per label
+                filtered_idx = identity_high_overlap_bboxes(postprocessed_bboxes_per_label, self.intersection_threshold)
+                postprocessed_bboxes_per_label= postprocessed_bboxes_per_label[filtered_idx]
+                postprocessed_label_indices_per_label=postprocessed_label_indices_per_label[filtered_idx]
+
+                # updating bboxes based on the margin
+                postprocessed_bboxes_per_label = update_bboxes_based_on_margin(postprocessed_bboxes_per_label, margin_coordinates)
+                
+                for postprocessed_bbox, postprocessed_label_index in zip(postprocessed_bboxes_per_label, postprocessed_label_indices_per_label):
+                    postprocessed_bboxes.append(postprocessed_bbox)
+                    postprocessed_label_indices.append(postprocessed_label_index)
+
+            if len(postprocessed_bboxes) != 0 and len(postprocessed_label_indices) !=0:
+                postprocessed_bboxes = torch.stack(postprocessed_bboxes)
+                postprocessed_label_indices= torch.stack(postprocessed_label_indices)
+                message="Done successfully"
+            else:
+                postprocessed_bboxes = torch.tensor([])
+                postprocessed_label_indices= torch.tensor([])
+                message = "Warning: Postprocessing is not possible."
+
             
-            for postprocessed_bbox, postprocessed_label_index in zip(postprocessed_bboxes_per_label, postprocessed_label_indices_per_label):
-                postprocessed_bboxes.append(postprocessed_bbox)
-                postprocessed_label_indices.append(postprocessed_label_index)
+            # validating postprocessed bboxes
+            # clusters = cluster_detections_by_iou(torch.stack(postprocessed_bboxes), torch.stack(postprocessed_label_indices), iou_threshold=0.5)
+            
+            # postprocessed_bboxes = []
+            # postprocessed_label_indices = []
 
-        
-        
-        # validating postprocessed bboxes
-        # clusters = cluster_detections_by_iou(torch.stack(postprocessed_bboxes), torch.stack(postprocessed_label_indices), iou_threshold=0.5)
-        
-        # postprocessed_bboxes = []
-        # postprocessed_label_indices = []
+            # for cluster in clusters:
+            #     filtered_idx = identity_common_labels(cluster[:, 4])
 
-        # for cluster in clusters:
-        #     filtered_idx = identity_common_labels(cluster[:, 4])
-
-        #     for detection in cluster[filtered_idx,:]:
-        #         postprocessed_bboxes.append(detection[:4])
-        #         postprocessed_label_indices.append(detection[4])
+            #     for detection in cluster[filtered_idx,:]:
+            #         postprocessed_bboxes.append(detection[:4])
+            #         postprocessed_label_indices.append(detection[4])
 
 
         # visualization
         detected_image_with_all_bboxes = self.draw_bboxes(image, bboxes,label_indices, show_label=False, only_text=only_text)
         detected_image_with_filtered_bboxes_by_nms = self.draw_bboxes(image, filtered_bboxes_by_nms,filtered_label_indices_by_nms, filtered_scores_by_nms, only_text=only_text)
-        detected_image_with_postprocessed_bboxes = self.draw_bboxes(image, torch.stack(postprocessed_bboxes), torch.stack(postprocessed_label_indices), only_text=only_text)
+        detected_image_with_postprocessed_bboxes = self.draw_bboxes(image, postprocessed_bboxes, postprocessed_label_indices, only_text=only_text)
 
 
         #saving results
@@ -192,7 +217,6 @@ class LayoutDetection():
         detected_image_with_filtered_bboxes_by_nms.save(f"output_with_filtered_bboxes_by_nms{format}")
         detected_image_with_postprocessed_bboxes.save(f"output_with_postprocessed_bboxes{format}")
 
-        message="Done successfully"
         return message
     
     def draw_bboxes(self, image: Image, bboxes : torch.Tensor, labels_indices : torch.Tensor, scores : torch.Tensor = None, show_label: bool = True, only_text: bool= False):
@@ -230,6 +254,7 @@ class LayoutDetection():
 
         font = ImageFont.truetype(_font_path, font_size)
 
+        
         for i in range(bboxes.size(0)):
             
             label = LABEL_MAP_CATALOG[self.dataset_name].get(int(labels_indices[i]), "Unkonown")   
