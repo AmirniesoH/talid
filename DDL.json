@@ -49,9 +49,9 @@
          "comments": "confidence threshold for detection",
          "type": "range",
          "values": {
-            "default": 0.3,
+            "default": 0.001,
             "max": 1,
-            "min": 0,
+            "min": 0.0001,
             "step": 0.0001
          }
       },
@@ -98,8 +98,8 @@
          "type": "range",
          "values": {
             "default": 0.95,
-            "max": 1.0,
-            "min": 0.0,
+            "max": 1,
+            "min": 0,
             "step": 0.0001
          }
       },
@@ -118,13 +118,13 @@
             "Input": {
                "img": "input_0.png"
             },
-            "Image With All BBoxes": {
+            "All BBoxes": {
                "img": "output_with_all_bboxes.png"
             },
-            "Image With Filtered BBoxes By NMS": {
+            "Filtered BBoxes By NMS": {
                "img": "output_with_filtered_bboxes_by_nms.png"
             },
-            "Image With Postprocessed BBoxes": {
+            "Postprocessed BBoxes": {
                "img": "output_with_postprocessed_bboxes.png"
             }
          }
@@ -155,7 +155,8 @@
          "delta_varience_threshold",
          "intersection_threshold",
          "only_text"
-      ]
+      ],
+      "stdout.txt": "additional_info_file"
    },
-   "run": "python $bin/main.py --input $input_0 --dataset_index $dataset_index --model_index $model_index --confidence_threshold $confidence_threshold --nms_threshold $nms_threshold --iou_threshold $iou_threshold --delta_varience_threshold $delta_varience_threshold --intersection_threshold $intersection_threshold $only_text"
+   "run": "python $bin/main.py --input $input_0 --dataset_index $dataset_index --model_index $model_index --confidence_threshold $confidence_threshold --nms_threshold $nms_threshold --iou_threshold $iou_threshold --delta_varience_threshold $delta_varience_threshold --intersection_threshold $intersection_threshold --only_text $only_text"
 }
