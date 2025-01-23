@@ -1,6 +1,6 @@
 {
    "general": {
-      "demo_title": "Layout Detection",
+      "demo_title": "Layout Analysis",
       "requirements": "docker"
    },
    "build": {
@@ -22,7 +22,7 @@
       {
          "id": "dataset_index",
          "label": "Dataset",
-         "comments": "The dataset on which the network is trained",
+         "comments": "The dataset used to train the network.",
          "type": "selection_collapsed",
          "default_value": 0,
          "values": {
@@ -33,7 +33,7 @@
       {
          "id": "model_index",
          "label": "Model",
-         "comments": "The model for detection",
+         "comments": "The model used for performing detection.",
          "type": "selection_collapsed",
          "visible": "params.dataset_index==1",
          "default_value": 0,
@@ -46,7 +46,7 @@
       {
          "id": "confidence_threshold",
          "label": "Confidence threshold",
-         "comments": "confidence threshold for detection",
+         "comments": "Minimum confidence score required to classify a detection as valid.",
          "type": "range",
          "values": {
             "default": 0.001,
@@ -58,7 +58,7 @@
       {
          "id": "nms_threshold",
          "label": "NMS threshold",
-         "comments": "nms hreshold to perform nms",
+         "comments": "Threshold used during Non-Maximum Suppression (NMS) to filter overlapping bounding boxes.",
          "type": "range",
          "values": {
             "default": 0.5,
@@ -69,8 +69,8 @@
       },
       {
          "id": "iou_threshold",
-         "label": "Iou threshold",
-         "comments": "IoU threshold to cluster bounding boxes and merge them",
+         "label": "IOU threshold",
+         "comments": "Intersection over Union (IOU) threshold to group and merge similar bounding boxes.",
          "type": "range",
          "values": {
             "default": 0.5,
@@ -82,7 +82,7 @@
       {
          "id": "delta_varience_threshold",
          "label": "Delta varience threshold",
-         "comments": "Delta variance threshold to determine optimal margins for removing insignificant regions from bounding boxes.",
+         "comments": "Threshold for identifying optimal margins to exclude insignificant regions from bounding boxes.",
          "type": "range",
          "values": {
             "default": 0.01,
@@ -94,7 +94,7 @@
       {
          "id": "intersection_threshold",
          "label": "Intersection threshold",
-         "comments": "Intersection threshold to remove the bounding boxes with high overlap.",
+         "comments": "Threshold for removing bounding boxes with excessive overlap.",
          "type": "range",
          "values": {
             "default": 0.95,
@@ -105,8 +105,8 @@
       },
       {
          "id": "only_text",
-         "label": "only text",
-         "comments": "If true, display only bounding boxes with text labels",
+         "label": "Text only",
+         "comments": "If enabled, displays only bounding boxes with associated text labels.",
          "type": "checkbox",
          "default_value": false
       }
@@ -139,9 +139,9 @@
       "enable_reconstruct": true,
       "files": {
          "input_0.png": "Input image",
-         "output_with all_bboxes.png": "Output With All BBoxes",
-         "output_with_filtered_bboxes_by_nms.png": "Output With Filtered BBoxes By NMS",
-         "output_with_postprocessed_bboxes.png": "Output With Postprocessed BBoxes"
+         "output_with_all_bboxes.png": "All BBoxes",
+         "output_with_filtered_bboxes_by_nms.png": "Filtered BBoxes By NMS",
+         "output_with_postprocessed_bboxes.png": "Postprocessed BBoxes"
       },
       "info": {
          "run_time": "run time"
