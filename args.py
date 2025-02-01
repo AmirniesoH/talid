@@ -22,6 +22,6 @@ def make_parser():
     
     parser.add_argument("--only_text", type=lambda x: x.lower() == "true", default=False, help="if True, display only text bounding boxes")
 
-    parser.add_argument("--device", default="cuda", type=str, help="device to run our model, can either be cpu or gpu",)
+    parser.add_argument("--device", default="cpu", type=str, help="device to run our model, can either be cpu or gpu",)
     
     return parser.parse_args()
