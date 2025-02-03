@@ -103,6 +103,38 @@ def cluster_detections_by_nms(bboxes : torch.Tensor, scores: torch.Tensor, iou_t
 
     return clusters
 
+def trim_bboxes(img : Image, bboxes : torch.Tensor, epsilon : float) -> torch.Tensor :
+    """
+    Removes insignificant regions from bounding boxes by filtering out unimportant pixels.
+
+    Args:
+        bboxes (Tensor[N, 4]): A tensor containing bounding boxes in the format (x_min, y_min, x_max, y_max).
+        
+    Returns:
+        Tensor: A tensor of refined bounding boxes with insignificant regions removed.
+    """
+    global_varience = ImageStat.Stat(img).var[0]
+
+    for i, bbox in enumerate(bboxes):
+        
+        cropped_img = img.crop(tuple(bbox.tolist()))
+
+        optimal_cordinates = determine_optimal_margin(cropped_img, epsilon, global_varience)
+
+        bbox = torch.tensor([bbox[0]+optimal_cordinates[0],
+                            bbox[1]+optimal_cordinates[1],
+                            bbox[0]+optimal_cordinates[2],
+                            bbox[1]+optimal_cordinates[3]])
+
+        bboxes[i] = bbox
+
+    return bboxes
+
+
+
+    
+
+
 def identity_common_labels(label_indices: torch.Tensor) -> torch.Tensor:
     """
     Identifies the bounding boxes with the most frequent label by analyzing the label indices.
@@ -156,7 +188,7 @@ def aggregate_bboxes(bboxes: torch.Tensor) -> torch.Tensor:
 
     return aggregated_bbox
 
-def determine_optimal_margin(img : Image, epsilon: float) -> tuple:
+def determine_optimal_margin(img : Image, epsilon: float, global_varience : float) -> tuple:
     """
     Determines the optimal margin of an image based on the variance of pixel values
     along vertical and horizontal lines. This function finds the coordinates (x_min, y_min, 
@@ -209,7 +241,7 @@ def determine_optimal_margin(img : Image, epsilon: float) -> tuple:
 
     width, height = img.size
 
-    global_varience = ImageStat.Stat(img).var[0]
+    # global_varience = ImageStat.Stat(img).var[0]
 
     x_min= 0
     y_min= 0
