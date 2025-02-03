@@ -94,7 +94,7 @@ CONFIG_PATH_CATLOG={
 
     "PubLayNet" : "lp://PubLayNet/mask_rcnn_X_101_32x8d_FPN_3x/config",
     "PrimaLayout" : "lp://PrimaLayout/mask_rcnn_R_50_FPN_3x/config",
-    "HJDataset" : "lp://HJDataset/retinanet_R_50_FPN_3x/config"
+    "HJDataset" : "lp://HJDataset/faster_rcnn_R_50_FPN_3x/config"
 }
 
 class LayoutDetection():

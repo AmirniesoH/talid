@@ -163,5 +163,5 @@
       ],
       "stdout.txt": "additional_info_file"
    },
-   "run": "python $bin/main.py --input $input_0 --dataset_index $dataset_index --model_index $model_index --confidence_threshold $confidence_threshold --nms_threshold $nms_threshold --iou_threshold $iou_threshold --delta_varience_threshold $delta_varience_threshold --intersection_threshold $intersection_threshold --only_text $only_text"
+   "run": "python $bin/main.py --input $input_0 --dataset_index $dataset_index --confidence_threshold $confidence_threshold --nms_threshold $nms_threshold --iou_threshold $iou_threshold --delta_varience_threshold $delta_varience_threshold --intersection_threshold $intersection_threshold --only_text $only_text"
 }
