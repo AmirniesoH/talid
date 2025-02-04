@@ -44,6 +44,15 @@ LABEL_MAP_CATALOG = {
         5: "SeparatorRegion",
         6: "OtherRegion",
         0: "OtherRegion"
+        },
+    "HJDataset": {
+        1: "Page Frame",
+        2: "Row",
+        3: "Title Region",
+        4: "Text Region",
+        5: "Title",
+        6: "Subtitle",
+        7: "Other"
         }
 }
 
@@ -64,10 +73,20 @@ COLOR_MAP_CATLOG= {
         "MathsRegion" : "darkgoldenrod",
         "SeparatorRegion" : "orange",
         "OtherRegion" : "black",
-    }
+    },
+    "HJDataset": {
+        "Page Frame" : "orange",
+        "Row" : "darkred",
+        "Title Region" : "darkmagenta",
+        "Text Region" : "darkblue",
+        "Title" : "darkcyan",
+        "Subtitle" : "darkgoldenrod",
+        "Other" : "black"
+        }
 }
 
-DATASETS = ["PrimaLayout", "PubLayNet"]
+DATASETS = ["PrimaLayout", "PubLayNet", "HJDataset"]
+
 
 # MODELS = ["faster_rcnn_R_50_FPN_3x", "mask_rcnn_R_50_FPN_3x", "mask_rcnn_X_101_32x8d_FPN_3x"]
 
