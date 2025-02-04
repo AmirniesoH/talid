@@ -69,14 +69,21 @@ COLOR_MAP_CATLOG= {
 
 DATASETS = ["PrimaLayout", "PubLayNet"]
 
-MODELS = ["faster_rcnn_R_50_FPN_3x", "mask_rcnn_R_50_FPN_3x", "mask_rcnn_X_101_32x8d_FPN_3x"]
+# MODELS = ["faster_rcnn_R_50_FPN_3x", "mask_rcnn_R_50_FPN_3x", "mask_rcnn_X_101_32x8d_FPN_3x"]
+
+CONFIG_PATH_CATLOG={
+
+    "PubLayNet" : "lp://PubLayNet/mask_rcnn_X_101_32x8d_FPN_3x/config",
+    "PrimaLayout" : "lp://PrimaLayout/mask_rcnn_R_50_FPN_3x/config",
+    "HJDataset" : "lp://HJDataset/faster_rcnn_R_50_FPN_3x/config"
+}
 
 class LayoutDetection():
 
     def __init__(self, 
                  device:str,
                  dataset_name : str, 
-                 config_path : str, 
+                #  config_path : str, 
                  confidence_threshold: float, 
                  nms_threshold: float, 
                  iou_threshold: float, 
@@ -95,6 +102,9 @@ class LayoutDetection():
         self.intersection_threshold=intersection_threshold
 
         self.dataset_name = dataset_name
+
+        config_path = CONFIG_PATH_CATLOG[dataset_name]
+
         self.model = lp.Detectron2LayoutModel(
                                             config_path=config_path,
                                             extra_config=[
