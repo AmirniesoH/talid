@@ -10,9 +10,8 @@ from utils.postprocessing import (perform_nms,
                                 #   identity_common_labels,
                                   aggregate_bboxes, 
                                   identity_high_overlap_bboxes,
-                                #   determine_optimal_margin,
-                                #   update_bboxes_based_on_margin
-                                trim_bboxes)
+                                  determine_optimal_margin,
+                                  update_bboxes_based_on_margin)
 
 # https://github.com/Layout-Parser/layout-parser
 
@@ -27,7 +26,7 @@ For details, kindly visit the LayoutParser repository.
 
 Kindly read README.md for further explanations and usage instructions.
 '''
-{1:"Page Frame", 2:"Row", 3:"Title Region", 4:"Text Region", 5:"Title", 6:"Subtitle", 7:"Other"}
+
 LABEL_MAP_CATALOG = {
 
     "PubLayNet": {
@@ -45,15 +44,6 @@ LABEL_MAP_CATALOG = {
         5: "SeparatorRegion",
         6: "OtherRegion",
         0: "OtherRegion"
-        },
-    "HJDataset": {
-        1: "Page Frame",
-        2: "Row",
-        3: "Title Region",
-        4: "Text Region",
-        5: "Title",
-        6: "Subtitle",
-        7: "Other"
         }
 }
 
@@ -74,35 +64,19 @@ COLOR_MAP_CATLOG= {
         "MathsRegion" : "darkgoldenrod",
         "SeparatorRegion" : "orange",
         "OtherRegion" : "black",
-    },
-    "HJDataset": {
-        "Page Frame" : "orange",
-        "Row" : "darkred",
-        "Title Region" : "darkmagenta",
-        "Text Region" : "darkblue",
-        "Title" : "darkcyan",
-        "Subtitle" : "darkgoldenrod",
-        "Other" : "black"
-        }
+    }
 }
 
-DATASETS = ["PrimaLayout", "PubLayNet", "HJDataset"]
+DATASETS = ["PrimaLayout", "PubLayNet"]
 
-# MODELS = ["faster_rcnn_R_50_FPN_3x", "mask_rcnn_R_50_FPN_3x", "mask_rcnn_X_101_32x8d_FPN_3x"]
-
-CONFIG_PATH_CATLOG={
-
-    "PubLayNet" : "lp://PubLayNet/mask_rcnn_X_101_32x8d_FPN_3x/config",
-    "PrimaLayout" : "lp://PrimaLayout/mask_rcnn_R_50_FPN_3x/config",
-    "HJDataset" : "lp://HJDataset/faster_rcnn_R_50_FPN_3x/config"
-}
+MODELS = ["faster_rcnn_R_50_FPN_3x", "mask_rcnn_R_50_FPN_3x", "mask_rcnn_X_101_32x8d_FPN_3x"]
 
 class LayoutDetection():
 
     def __init__(self, 
                  device:str,
                  dataset_name : str, 
-                #  config_path : str, 
+                 config_path : str, 
                  confidence_threshold: float, 
                  nms_threshold: float, 
                  iou_threshold: float, 
@@ -121,9 +95,6 @@ class LayoutDetection():
         self.intersection_threshold=intersection_threshold
 
         self.dataset_name = dataset_name
-
-        config_path = CONFIG_PATH_CATLOG[dataset_name]
-
         self.model = lp.Detectron2LayoutModel(
                                             config_path=config_path,
                                             extra_config=[
@@ -168,7 +139,7 @@ class LayoutDetection():
             
 
             # postprocessing
-            # margin_coordinates = determine_optimal_margin(image, self.delta_varience_threshold)
+            margin_coordinates = determine_optimal_margin(image, self.delta_varience_threshold)
 
 
             postprocessed_bboxes = []  
@@ -202,9 +173,8 @@ class LayoutDetection():
                 postprocessed_label_indices_per_label=postprocessed_label_indices_per_label[filtered_idx]
 
                 # updating bboxes based on the margin
-                # postprocessed_bboxes_per_label = update_bboxes_based_on_margin(postprocessed_bboxes_per_label, margin_coordinates)
-                postprocessed_bboxes_per_label = trim_bboxes(image, postprocessed_bboxes_per_label, epsilon=self.delta_varience_threshold)
-
+                postprocessed_bboxes_per_label = update_bboxes_based_on_margin(postprocessed_bboxes_per_label, margin_coordinates)
+                
                 for postprocessed_bbox, postprocessed_label_index in zip(postprocessed_bboxes_per_label, postprocessed_label_indices_per_label):
                     postprocessed_bboxes.append(postprocessed_bbox)
                     postprocessed_label_indices.append(postprocessed_label_index)

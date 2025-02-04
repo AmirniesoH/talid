@@ -8,7 +8,7 @@ def make_parser():
     parser.add_argument("--input", type=str, help="path to image")
     # parser.add_argument("--output_dir", type=str, help="to save the inference result of the image")
     
-    # parser.add_argument("--model_index", type=int, help="The index of the model")
+    parser.add_argument("--model_index", type=int, help="The index of the model")
 
     parser.add_argument("--dataset_index", type=int, help="The index of the dataset on which the model was trained.")
 

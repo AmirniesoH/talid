@@ -103,46 +103,6 @@ def cluster_detections_by_nms(bboxes : torch.Tensor, scores: torch.Tensor, iou_t
 
     return clusters
 
-def trim_bboxes(img : Image, bboxes : torch.Tensor, epsilon : float) -> torch.Tensor :
-    """
-    Removes insignificant regions from bounding boxes by filtering out unimportant pixels.
-
-    Args:
-        bboxes (Tensor[N, 4]): A tensor containing bounding boxes in the format (x_min, y_min, x_max, y_max).
-        
-    Returns:
-        Tensor: A tensor of refined bounding boxes with insignificant regions removed.
-    """
-    global_varience = ImageStat.Stat(img).var[0]
-
-    if global_varience!=0:
-        for i, bbox in enumerate(bboxes):
-            
-            cropped_img = img.crop(tuple(bbox.tolist()))
-
-            optimal_cordinates = determine_optimal_margin(cropped_img, epsilon, global_varience)
-            
-            updated_optimal_cordinates_based_on_bbox = (bbox[0]+optimal_cordinates[0],
-                                                        bbox[1]+optimal_cordinates[1],
-                                                        bbox[0]+optimal_cordinates[2],
-                                                        bbox[1]+optimal_cordinates[3]) 
-            
-            bbox = update_bbox_based_on_margin(bbox, updated_optimal_cordinates_based_on_bbox)
-
-            # bbox = torch.tensor([bbox[0]+optimal_cordinates[0],
-            #                     bbox[1]+optimal_cordinates[1],
-            #                     bbox[0]+optimal_cordinates[2],
-            #                     bbox[1]+optimal_cordinates[3]])
-
-            bboxes[i] = bbox
-
-    return bboxes
-
-
-
-    
-
-
 def identity_common_labels(label_indices: torch.Tensor) -> torch.Tensor:
     """
     Identifies the bounding boxes with the most frequent label by analyzing the label indices.
@@ -196,7 +156,7 @@ def aggregate_bboxes(bboxes: torch.Tensor) -> torch.Tensor:
 
     return aggregated_bbox
 
-def determine_optimal_margin(img : Image, epsilon: float, global_varience : float) -> tuple:
+def determine_optimal_margin(img : Image, epsilon: float) -> tuple:
     """
     Determines the optimal margin of an image based on the variance of pixel values
     along vertical and horizontal lines. This function finds the coordinates (x_min, y_min, 
@@ -249,7 +209,7 @@ def determine_optimal_margin(img : Image, epsilon: float, global_varience : floa
 
     width, height = img.size
 
-    # global_varience = ImageStat.Stat(img).var[0]
+    global_varience = ImageStat.Stat(img).var[0]
 
     x_min= 0
     y_min= 0
@@ -259,9 +219,6 @@ def determine_optimal_margin(img : Image, epsilon: float, global_varience : floa
     coordinates_status = torch.zeros(4, dtype=bool)
 
     for i in range(width):
-        
-        # if i >= (width-i) and not not coordinates_status[0] and not coordinates_status[2]:
-        #     break
 
         if not coordinates_status[0]:
             mask = create_mask((width, height), (i, 0, i+1, height))
@@ -272,13 +229,13 @@ def determine_optimal_margin(img : Image, epsilon: float, global_varience : floa
             #intialize varience_ratio_left_margin_line
             if i == 0:
                 varience_ratio_left_margin_line_0 = varience_ratio_left_margin_line_1
-
             
             delta_varience_ratio_left_margin_line =  varience_ratio_left_margin_line_1 - varience_ratio_left_margin_line_0 
 
             if abs(delta_varience_ratio_left_margin_line) > epsilon:
                 x_min=i
                 coordinates_status[0] = True
+
 
             varience_ratio_left_margin_line_0 = varience_ratio_left_margin_line_1
 
@@ -302,9 +259,6 @@ def determine_optimal_margin(img : Image, epsilon: float, global_varience : floa
             varience_ratio_right_margin_line_0 = varience_ratio_right_margin_line_1
 
     for i in range(height):
-
-        # if i >= (height-i) and not coordinates_status[1] and not coordinates_status[3] :
-        #     break
 
         if not coordinates_status[1]:
             mask = create_mask((width, height), (0, i, width, i+1))
@@ -344,45 +298,32 @@ def determine_optimal_margin(img : Image, epsilon: float, global_varience : floa
 
     return (x_min, y_min, x_max, y_max)
 
-def update_bbox_based_on_margin(bbox : torch.Tensor, coordinates : tuple) -> torch.Tensor:
+def update_bboxes_based_on_margin(bboxes : torch.Tensor, coordinates : tuple) -> torch.Tensor:
     """
     Adjusts bounding boxes based on a specified margin, ensuring that the bounding box coordinates
     do not fall outside the defined margins. The function updates the bounding box coordinates 
     so that they are constrained by the margins, ensuring that each coordinate is within its respective margin.
 
     Args:
-        # bboxes (Tensor[N, 4]): A tensor containing N bounding boxes, each represented as (x_min, y_min, x_max, y_max).
-        bbox (Tensor[4]): A tensor represented as (x_min, y_min, x_max, y_max).
+        bboxes (Tensor[N, 4]): A tensor containing N bounding boxes, each represented as (x_min, y_min, x_max, y_max).
         coordinates (tuple): A tuple representing the left, top, right, and bottom margins (left_margin, top_margin, right_margin, bottom_margin).
 
     Returns:
-        # Tensor[N, 4]: The updated bounding boxes with coordinates constrained by the specified margins.
-        Tensor[4]: The updated bounding box with coordinates constrained by the specified margins.
-
+        Tensor[N, 4]: The updated bounding boxes with coordinates constrained by the specified margins.
     """
 
-    # for bbox in bboxes:
-    #     if bbox[0]<coordinates[0] and coordinates[0]<bbox[2]:
-    #         bbox[0] = coordinates[0]
-    #     if bbox[1]<coordinates[1] and coordinates[1]<bbox[3]:
-    #         bbox[1] = coordinates[1]
+    for bbox in bboxes:
+        if bbox[0]<coordinates[0] and coordinates[0]<bbox[2]:
+            bbox[0] = coordinates[0]
+        if bbox[1]<coordinates[1] and coordinates[1]<bbox[3]:
+            bbox[1] = coordinates[1]
 
-    #     if bbox[2]>coordinates[2] and coordinates[2]>bbox[0]:
-    #         bbox[2] = coordinates[2]
-    #     if bbox[3]>coordinates[3] and coordinates[3]>bbox[1]:
-    #         bbox[3] = coordinates[3]
+        if bbox[2]>coordinates[2] and coordinates[2]>bbox[0]:
+            bbox[2] = coordinates[2]
+        if bbox[3]>coordinates[3] and coordinates[3]>bbox[1]:
+            bbox[3] = coordinates[3]
     
-    if bbox[0]<coordinates[0] and coordinates[0]<bbox[2]:
-        bbox[0] = coordinates[0]
-    if bbox[1]<coordinates[1] and coordinates[1]<bbox[3]:
-        bbox[1] = coordinates[1]
-
-    if bbox[2]>coordinates[2] and coordinates[2]>bbox[0]:
-        bbox[2] = coordinates[2]
-    if bbox[3]>coordinates[3] and coordinates[3]>bbox[1]:
-        bbox[3] = coordinates[3]
-
-    return bbox
+    return bboxes
 
 def identity_high_overlap_bboxes(bboxes: torch.Tensor, threshold : float) -> torch.Tensor:
     """
