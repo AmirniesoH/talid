@@ -259,6 +259,9 @@ def determine_optimal_margin(img : Image, epsilon: float, global_varience : floa
     coordinates_status = torch.zeros(4, dtype=bool)
 
     for i in range(width):
+        
+        # if i >= (width-i) and not not coordinates_status[0] and not coordinates_status[2]:
+        #     break
 
         if not coordinates_status[0]:
             mask = create_mask((width, height), (i, 0, i+1, height))
@@ -269,13 +272,13 @@ def determine_optimal_margin(img : Image, epsilon: float, global_varience : floa
             #intialize varience_ratio_left_margin_line
             if i == 0:
                 varience_ratio_left_margin_line_0 = varience_ratio_left_margin_line_1
+
             
             delta_varience_ratio_left_margin_line =  varience_ratio_left_margin_line_1 - varience_ratio_left_margin_line_0 
 
             if abs(delta_varience_ratio_left_margin_line) > epsilon:
                 x_min=i
                 coordinates_status[0] = True
-
 
             varience_ratio_left_margin_line_0 = varience_ratio_left_margin_line_1
 
@@ -299,6 +302,9 @@ def determine_optimal_margin(img : Image, epsilon: float, global_varience : floa
             varience_ratio_right_margin_line_0 = varience_ratio_right_margin_line_1
 
     for i in range(height):
+
+        # if i >= (height-i) and not coordinates_status[1] and not coordinates_status[3] :
+        #     break
 
         if not coordinates_status[1]:
             mask = create_mask((width, height), (0, i, width, i+1))
