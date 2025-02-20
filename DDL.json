@@ -1,6 +1,6 @@
 {
    "general": {
-      "demo_title": "Layout Analysis",
+      "demo_title": "Layout Analysis and Line Detection",
       "requirements": "docker"
    },
    "build": {
@@ -122,8 +122,8 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 1,
-            "max": 3.0,
+            "default": 0.5,
+            "max": 3,
             "min": 0.1,
             "step": 0.1
          }
@@ -136,7 +136,7 @@
          "visible": "params.parameters==1",
          "values": {
             "default": 1,
-            "max": 3.0,
+            "max": 3,
             "min": 0.1,
             "step": 0.1
          }
@@ -148,7 +148,7 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 80,
+            "default": 5,
             "max": 150,
             "min": 0,
             "step": 1
@@ -161,7 +161,7 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 50,
+            "default": 5,
             "max": 300,
             "min": 0,
             "step": 1
@@ -178,6 +178,19 @@
             "max": 300,
             "min": 0,
             "step": 1
+         }
+      },
+      {
+         "id": "angle_threshold",
+         "label": "Angle threshold",
+         "comments": "angle threshold for line filtering. Lines whose angles are outside the range [-angle_threshold, +angle_threshold] will be removed.",
+         "type": "range",
+         "visible": "params.parameters==1",
+         "values": {
+            "default": 2.0,
+            "max": 90,
+            "min": 0,
+            "step": 0.1
          }
       }
    ],
@@ -215,7 +228,7 @@
          "output_with_all_bboxes.png": "All BBoxes",
          "output_with_filtered_bboxes_by_nms.png": "Filtered BBoxes By NMS",
          "output_with_postprocessed_bboxes.png": "Postprocessed BBoxes",
-         "output_with_line_detections.png" : "Line Detections"
+         "output_with_line_detections.png": "Line Detections"
       },
       "info": {
          "run_time": "run time"
@@ -233,9 +246,10 @@
          "theta_resolution",
          "accumulator_threshold",
          "min_line_length",
-         "max_line_gap"
+         "max_line_gap",
+         "angle_threshold"
       ],
       "stdout.txt": "additional_info_file"
    },
-   "run": "python $bin/main.py --input $input_0 --dataset_index $dataset_index --confidence_threshold $confidence_threshold --nms_threshold $nms_threshold --iou_threshold $iou_threshold --delta_varience_threshold $delta_varience_threshold --intersection_threshold $intersection_threshold --rho_resolution $rho_resolution --theta_resolution $theta_resolution --accumulator_threshold $accumulator_threshold --min_line_length $min_line_length --max_line_gap $max_line_gap --only_text $only_text "
+   "run": "python $bin/main.py --input $input_0 --dataset_index $dataset_index --confidence_threshold $confidence_threshold --nms_threshold $nms_threshold --iou_threshold $iou_threshold --varience_threshold $varience_threshold --overlap_threshold $overlap_threshold --rho_resolution $rho_resolution --theta_resolution $theta_resolution --accumulator_threshold $accumulator_threshold --min_line_length $min_line_length --max_line_gap $max_line_gap --angle_threshold $angle_threshold --only_text $only_text "
 }

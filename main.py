@@ -46,7 +46,8 @@ def main(args):
                                                        args.theta_resolution,
                                                        args.accumulator_threshold,
                                                        args.min_line_length,
-                                                       args.max_line_gap)
+                                                       args.max_line_gap,
+                                                       args.angle_threshold)
         message = "Warning: There are no detections."
         logger.warning("There are no detections.")
 
@@ -81,7 +82,8 @@ def main(args):
                                                        args.theta_resolution,
                                                        args.accumulator_threshold,
                                                        args.min_line_length,
-                                                       args.max_line_gap)
+                                                       args.max_line_gap,
+                                                       args.angle_threshold)
         
         if postprocessed_bboxes.numel()==0:
             message = """Warning : Postprocessing is not possible. Please change the related parameters to enable postprocessing.

@@ -8,7 +8,7 @@ class LineDetector():
     def __init__(self):
         pass
 
-    def run(self, img: Image, bboxes: torch.Tensor, label_indices: torch.Tensor, label_map : dict , rho_resolution : float, theta_resolution: float, accumulator_threshold: int, min_line_length: float, max_line_gap: float) -> Image:
+    def run(self, img: Image, bboxes: torch.Tensor, label_indices: torch.Tensor, label_map : dict , rho_resolution : float, theta_resolution: float, accumulator_threshold: int, min_line_length: float, max_line_gap: float, angle_threshold : float) -> Image:
         
         gray_img = img.convert("L")
         width , height = gray_img.size
@@ -37,7 +37,7 @@ class LineDetector():
                 binarized_img = self.__apply_otsu_binarization(cropped_img)
 
                 # Apply probabilistic hough transform
-                temporary_img = self.__apply_probabilistic_hough_transform(binarized_img, rho_resolution, theta_resolution, accumulator_threshold, min_line_length, max_line_gap)
+                temporary_img = self.__apply_probabilistic_hough_transform(binarized_img, rho_resolution, theta_resolution, accumulator_threshold, min_line_length, max_line_gap, angle_threshold)
 
                 detected_image_with_line_detections[y_min:y_max, x_min:x_max] = temporary_img 
             
@@ -58,8 +58,21 @@ class LineDetector():
 
         return inverted_binarized_image
 
-    def __apply_probabilistic_hough_transform(self, img: np.array, rho_resolution : float, theta_resolution: float, accumulator_threshold: int, min_line_length: float, max_line_gap: float) -> np.array:
+    def __apply_probabilistic_hough_transform(self, img: np.array, rho_resolution : float, theta_resolution: float, accumulator_threshold: int, min_line_length: float, max_line_gap: float, angle_threshold: float) -> np.array:
         
+        def is_angle_valid(x_start: int, y_start: int, x_end: int, y_end: int, angle_threshold: float) -> bool:
+            
+            theta = np.arctan2((y_end-y_start), (x_end-x_start))
+
+            # Convert radian to degree
+            theta = np.degrees(theta)
+
+            if -angle_threshold<=theta<=angle_threshold:
+                return True
+            
+            return False
+
+    
         color = (0,255,0)
         thickness = 2
 
@@ -73,9 +86,9 @@ class LineDetector():
         # Check if lines is None or an empty array
         if lines is not None and len(lines) > 0:
             for line in lines:
-                x1, y1, x2, y2 = line[0]  # Assuming lines is an array
-                cv2.line(bgr_img, (x1, y1), (x2, y2), color, thickness)
-
+                x1, y1, x2, y2 = line[0]
+                if is_angle_valid(x1, y1, x2, y2, angle_threshold):
+                    cv2.line(bgr_img, (x1, y1), (x2, y2), color, thickness)
         
         return bgr_img
 

@@ -21,8 +21,8 @@ def make_parser():
     parser.add_argument("--accumulator_threshold", type= int, default=40, help="accumulator threshold parameter.")
     parser.add_argument("--min_line_length", type= int, default=55, help="minimum line length.")
     parser.add_argument("--max_line_gap", type= int, default=50, help="maximum allowed gap between points on the same line to link them.")
-
-
+    parser.add_argument("--angle_threshold", type= float, default=2.0, help="angle threshold for line filtering. Lines whose angles are outside the range [-angle_threshold, +angle_threshold] will be removed.")
+    
     parser.add_argument("--only_text", type=lambda x: x.lower() == "true", default=False, help="if True, display only text bounding boxes")
 
     parser.add_argument("--device", default="cpu", type=str, help="device to run our model, can either be cpu or gpu",)
