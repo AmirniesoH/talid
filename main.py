@@ -16,7 +16,7 @@ def main(args):
     label_map = LABEL_MAP_CATALOG
     color_map = COLOR_MAP_CATLOG
 
-    ROOT = os.path.dirname(__file__)
+    ROOT = os.path.dirname(os.path.realpath(__file__))
     checkpoint_path = os.path.join(ROOT, 'checkpoints/rtmdet_ins_primalayout.pth')
     config_path = os.path.join(ROOT, 'checkpoints/rtmdet_ins_l_1xb4-20e_primalayout.py')
 
