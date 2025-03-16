@@ -9,6 +9,9 @@ RUN apt-get update && apt-get install -y $(cat packages.txt) && rm -rf /var/lib/
 COPY requirements.txt requirements.txt
 RUN pip3 install --no-cache-dir -r requirements.txt && rm requirements.txt
 
+COPY ./mmdetection mmdetection 
+RUN cd mmdetection && pip install-e .
+
 # copy the code to $bin
 ENV bin /workdir/bin/
 RUN mkdir -p $bin

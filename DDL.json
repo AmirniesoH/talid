@@ -20,18 +20,6 @@
    ],
    "params": [
       {
-         "id": "dataset_index",
-         "label": "Dataset",
-         "comments": "The dataset used to train the network.",
-         "type": "selection_collapsed",
-         "default_value": 0,
-         "values": {
-            "PrimaLayout": 0,
-            "PubLayNet": 1,
-            "HJDataset": 2
-         }
-      },
-      {
          "id": "parameters",
          "label": "Parameters",
          "comments": "If set to Advanced, the user can configure custom parameters. Otherwise, default settings will be applied.",
@@ -148,7 +136,7 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 5,
+            "default": 10,
             "max": 150,
             "min": 0,
             "step": 1
