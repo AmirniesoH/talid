@@ -394,16 +394,17 @@ class PostProcessor():
                 cropped_img = img.crop(tuple(bbox.tolist()))
                 optimal_cordinates = determine_optimal_margin(cropped_img, global_varience, varience_threshold)
                 
-                if is_bbox_valid(optimal_cordinates) :
-                    
-                    bbox = torch.tensor(
-                        [bbox[0]+optimal_cordinates[0],
-                        bbox[1]+optimal_cordinates[1],
-                        bbox[0]+optimal_cordinates[2],
-                        bbox[1]+optimal_cordinates[3]]
-                        )
 
-                bboxes[i] = bbox
+                if is_bbox_valid(optimal_cordinates) :
+               
+                    adjusted_bbox = torch.tensor(
+                            [bbox[0]+optimal_cordinates[0],
+                            bbox[1]+optimal_cordinates[1],
+                            bbox[0]+optimal_cordinates[2],
+                            bbox[1]+optimal_cordinates[3]]
+                            )
+
+                    bboxes[i] = adjusted_bbox
 
         return bboxes
 
@@ -417,6 +418,8 @@ def remove_invalid_bboxes(bboxes: torch.Tensor, image_size: List) -> torch.Tenso
         if x_min<0 or x_max>width or y_min<0 or y_max>height:
             return True
         
+    
+        
         return False
     
     filtered_indices = torch.ones(len(bboxes), dtype=torch.bool)
@@ -425,7 +428,20 @@ def remove_invalid_bboxes(bboxes: torch.Tensor, image_size: List) -> torch.Tenso
             filtered_indices[i] = False
 
     return filtered_indices
+
+def is_valid_polygon(polygon:List)->bool:
     
+    x_coords = polygon[:, 0]  # Extract x coordinates
+    y_coords = polygon[:, 1]  # Extract y coordinates
+
+    xmin, xmax = min(x_coords), max(x_coords)
+    ymin, ymax = min(y_coords), max(y_coords)
+
+    if xmax==xmin or ymin==ymax:
+        return False
+    
+    return True
+
 def convert_polygon_to_bbox(polygon: List) -> List:
 
     x_coords = polygon[:, 0]  # Extract x coordinates
@@ -433,7 +449,7 @@ def convert_polygon_to_bbox(polygon: List) -> List:
 
     xmin, xmax = min(x_coords), max(x_coords)
     ymin, ymax = min(y_coords), max(y_coords)
-
+    
     return [xmin, ymin, xmax, ymax]
 
 def convert_masks_to_polygons(masks: torch.Tensor) -> List:

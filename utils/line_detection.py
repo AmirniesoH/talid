@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from typing import List, Dict
 from math import ceil
-from .postprocessing import convert_polygon_to_bbox
+from .postprocessing import convert_polygon_to_bbox, is_valid_polygon
 
 class LineDetector():
 
@@ -28,7 +28,7 @@ class LineDetector():
             for i, polygons in enumerate(all_polygons):
                 for polygon in polygons:
                     
-                    if polygon.shape[0]<2:
+                    if not is_valid_polygon(polygon):
                         continue
 
                     label = label_map.get(int(label_indices[i]), "Unkonown")            
@@ -62,6 +62,8 @@ class LineDetector():
 
                             cropped_image = binarized_image[y_min:y_max, x_min:x_max]
 
+                            if cropped_image.size==0:
+                                print('...')
 
                             # Apply probabilistic hough transform
                             temporary_img = self.__apply_probabilistic_hough_transform(cropped_image, rho_resolution, theta_resolution, accumulator_threshold, min_line_length, max_line_gap, angle_threshold)
