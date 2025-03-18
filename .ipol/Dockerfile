@@ -9,16 +9,11 @@ RUN apt-get update && apt-get install -y $(cat packages.txt) && rm -rf /var/lib/
 COPY requirements.txt requirements.txt
 RUN pip3 install --no-cache-dir -r requirements.txt && rm requirements.txt
 
-COPY ./mmdetection mmdetection 
-RUN  pip3 install -e /mmdetection
-
 # copy the code to $bin
 ENV bin /workdir/bin/
 RUN mkdir -p $bin
 WORKDIR $bin
 COPY . .
-
-RUN wget -O ${bin}/checkpoints/rtmdet_ins_primalayout.pth "https://www.dropbox.com/scl/fi/lrqaqnbk456tqoj0vo6if/rtmdet_ins_primalayout.pth?rlkey=tj3vtwz24w9et1qupkk3nqqo8&st=dcflfgvc&dl=1"
 
 # the execution will happen in the folder /workdir/exec
 # it will be created by IPOL
@@ -27,8 +22,6 @@ RUN wget -O ${bin}/checkpoints/rtmdet_ins_primalayout.pth "https://www.dropbox.c
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION python
 ENV PATH $bin:$PATH
-
-
 
 # $HOME is writable by the user `ipol`, but 
 ENV HOME /home/ipol

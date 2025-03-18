@@ -1,108 +1,67 @@
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 import torch
-import numpy as np
-import cv2
-import numpy as np
-import torch
+import os
+import sys
+import layoutparser as lp
 
-def draw_bboxes(image: Image, bboxes: torch.Tensor, labels_indices: torch.Tensor, label_map: dict, color_map: dict, scores: torch.Tensor = None, show_label: bool = True, only_text: bool = False):
-    """
-    Draw bounding boxes with labels on the image using OpenCV.
 
-    Args:
-        image (np.ndarray): The input image (BGR format).
-        bboxes (torch.Tensor): A tensor of shape (N, 4) with bounding boxes (x_min, y_min, x_max, y_max).
-        labels_indices (torch.Tensor): A tensor of shape (N) containing label indices.
-        label_map (dict): A dictionary mapping label indices to label names.
-        color_map (dict): A dictionary mapping label names to colors (BGR format).
-        scores (torch.Tensor, optional): A tensor of shape (N) containing confidence scores. Defaults to None.
-        show_label (bool, optional): Whether to display labels. Defaults to True.
-        only_text (bool, optional): If True, only show labels and scores as textual output without drawing. Defaults to False.
-
-    Returns:
-        np.ndarray: The image with bounding boxes and labels drawn.
-    """
-
-    image = np.array(image)
-
-    for i in range(bboxes.size(0)):
-        label = label_map.get(int(labels_indices[i]), "Unknown")
-
-        if only_text and "Text" not in label:
-            continue
-
-        bbox = bboxes[i].tolist()
-        x_min, y_min, x_max, y_max = map(int, bbox)
-
-        color = color_map.get(label, (255, 255, 255))  # Default to white (BGR)
+def draw_bboxes(image: Image, bboxes : torch.Tensor, labels_indices : torch.Tensor, label_map: dict, color_map: dict, scores : torch.Tensor = None,  show_label: bool = True, only_text: bool= False):
         
-        # Draw bounding box
-        cv2.rectangle(image, (x_min, y_min), (x_max, y_max), color, thickness=2)
+        """
+        Draw bounding boxes with labels on the image and return the image with the drawn bounding boxes.
 
-        if show_label:
-            if scores!=None:
-                score = scores[i]
-                label_text = f"{label}: {score:.3f}"
-            else:
-                label_text = label
+        This function takes in bounding boxes, associated scores, and label indices. It draws each bounding 
+        box on the image with the corresponding label and score. The bounding boxes are drawn as rectangles, 
+        and the label with its score is displayed on top of each rectangle.
 
-            # Get text size
-            font = cv2.FONT_HERSHEY_SIMPLEX
-            font_scale = 0.5
-            font_thickness = 1
-            text_size, _ = cv2.getTextSize(label_text, font, font_scale, font_thickness)
-            text_w, text_h = text_size
+        Args:
+            image (PIL.Image): The input image on which to draw the bounding boxes.
+            bboxes (torch.Tensor): A tensor of shape (N, 4), where N is the number of bounding boxes.
+                                Each bounding box is in the format (x_min, y_min, x_max, y_max).
+            labels_indices (torch.Tensor): A tensor of shape (N), containing the label indices for each bounding box.
+            scores (torch.Tensor, optional): A tensor of shape (N), containing the score/confidence values 
+                                            for each bounding box. Defaults to None.
+            show_label (bool, optional): Whether to display labels alongside bounding boxes. Defaults to True.
+            only_text (bool, optional): If True, display labels and scores as textual output only without drawing 
+                                        on the image. Defaults to False.
 
-            # Draw filled rectangle for text background
-            cv2.rectangle(image, (x_min, y_min - text_h - 5), (x_min + text_w, y_min), (0, 0, 0), thickness=-1)
+        Returns:
+            PIL.Image: The image with the bounding boxes and labels drawn on it.
+        """
 
-            # Draw label text
-            cv2.putText(image, label_text, (x_min, y_min - 5), font, font_scale, (255, 255, 255), font_thickness, lineType=cv2.LINE_AA)
-
-    image = Image.fromarray(image)
-
-    return image
-
-
-def draw_masks(image: Image, masks: torch.Tensor, labels_indices: torch.Tensor, label_map: dict, color_map: dict, only_text: bool = False) -> Image:
-    """
-    Draw segmentation masks on the image.
-
-    Args:
-        image (Image): The input image in PIL format.
-        masks (torch.Tensor): A tensor of shape (N, H, W) containing binary masks (0 or 1).
-        labels_indices (torch.Tensor): A tensor of shape (N) containing label indices.
-        label_map (dict): A dictionary mapping label indices to label names.
-        color_map (dict): A dictionary mapping label names to colors (BGR format).
-        only_text (bool, optional): If True, only masks corresponding to labels containing "Text" will be drawn. Defaults to False.
-
-    Returns:
-        Image: The image with segmentation masks applied.
-    """
-
-    np_image = np.array(image)
-    
-    masks = masks.numpy()
-    
-    mask_overlay = np_image.copy()
-    
-    for i, mask in enumerate(masks):
+        copied_image = image.copy()  
         
-        label = label_map.get(int(labels_indices[i]), "Unknown")
+        _lib_path = os.path.dirname(sys.modules[lp.__package__].__file__)
+        _font_path = os.path.join(_lib_path, "misc", "NotoSerifCJKjp-Regular.otf")
 
-        if only_text and "Text" not in label:
-            continue
+        draw = ImageDraw.Draw(copied_image, mode='RGBA')
 
-        mask = mask.astype(np.uint8) * 255  # Convert mask to binary (0 or 255)
+        thickness = 2
+        font_size = 15
+
+        font = ImageFont.truetype(_font_path, font_size)
+
         
-        color = color_map.get(label, (255, 255, 255))  # Default to white (BGR)
-        
-        # Apply mask with transparency
-        mask_overlay[mask > 0] = color
-    
-    # Blend original image with mask overlay
-    np_image = cv2.addWeighted(np_image, 0.8, mask_overlay, 0.2, 0)
-    
-    image = Image.fromarray(np_image)
+        for i in range(bboxes.size(0)):
+            
+            label = label_map.get(int(labels_indices[i]), "Unkonown")   
+            
+            if only_text and "Text" not in label:
+                    continue
 
-    return image
+            bbox = bboxes[i].tolist()                
+            color = color_map.get(label, "white")
+            
+            draw.rectangle(bbox, outline=color, width=thickness)
+
+
+            if show_label:
+                if scores!=None:
+                    score = scores[i]
+                    label = f"{label}: {score:.3f}"
+                text = f"{label}"   
+                ascent, descent = font.getmetrics()
+                text_height = font.getmask(text).getbbox()[3] + descent
+                draw.text((bbox[0], bbox[1] - text_height), text, fill=color, font=font)
+            
+        return copied_image

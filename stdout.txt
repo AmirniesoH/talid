@@ -1,1 +1,2 @@
-Done successfully
+Warning : Postprocessing is not possible. Please change the related parameters to enable postprocessing.
+Notice: If postprocessing is not possible, no lines will be detected.

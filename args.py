@@ -6,7 +6,7 @@ def make_parser():
     parser = argparse.ArgumentParser("Layout Detection Configuration")
 
     parser.add_argument("--input", type=str, help="path to image")
-    # parser.add_argument("--dataset_index", type=int, help="The index of the dataset on which the model was trained.")
+    parser.add_argument("--dataset_index", type=int, help="The index of the dataset on which the model was trained.")
     parser.add_argument("--confidence_threshold", type=float, default=0.3, help="confidence threshold")
     
     # Postprocessing parameters
