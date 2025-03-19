@@ -1,15 +1,18 @@
 import torch
-from detectron2.layers import batched_nms
+from mmdet.structures.mask import bitmap_to_polygon
+from mmcv.ops.nms import batched_nms 
 from torchvision.ops.boxes import box_iou
 from PIL import Image, ImageStat, ImageDraw
 from utils.logger_setup import logger
+from typing import List, Tuple
+import numpy as np
 
 class PostProcessor():
     
     def __init__(self) -> None:
         pass
 
-    def run(self, img: Image, bboxes: torch.Tensor, scores: torch.Tensor, label_indices: torch.Tensor, iou_threshold: float, overlap_threshold: float, varience_threshold: float) -> tuple[torch.Tensor, torch.Tensor]:
+    def run(self, image: np.ndarray, bboxes: torch.Tensor, scores: torch.Tensor, label_indices: torch.Tensor, iou_threshold: float, overlap_threshold: float, varience_threshold: float) -> Tuple:
         
         postprocessed_bboxes = []  
         postprocessed_label_indices = []
@@ -42,7 +45,7 @@ class PostProcessor():
             postprocessed_bboxes_per_label = torch.stack(postprocessed_bboxes_per_label)
 
             # Tighten Bboxes
-            postprocessed_bboxes_per_label = self.__tighten_bboxes(img, postprocessed_bboxes_per_label, varience_threshold)
+            postprocessed_bboxes_per_label = self.__tighten_bboxes(image, postprocessed_bboxes_per_label, varience_threshold)
 
             # Identity high overlap bboxes
             filtered_idx = self.__identify_high_overlap_bboxes(postprocessed_bboxes_per_label, overlap_threshold)
@@ -98,11 +101,11 @@ class PostProcessor():
             by NMS, sorted in decreasing order of scores
         """
 
-        filtered_idx = batched_nms(bboxes, scores, label_indices, iou_threshold)
+        bboxes, filtered_idx = batched_nms(bboxes, scores, label_indices, dict(iou_threshold=iou_threshold, type='nms'))
 
         return filtered_idx 
 
-    def __cluster_detections_by_nms(self, bboxes : torch.Tensor, scores: torch.Tensor, iou_threshold: float) -> list:
+    def __cluster_detections_by_nms(self, bboxes : torch.Tensor, scores: torch.Tensor, iou_threshold: float) -> List:
         """
         Applies the Non-Maximum Suppression (NMS) algorithm to filter overlapping bounding boxes based on their score.
         
@@ -126,10 +129,10 @@ class PostProcessor():
 
         while len(indices) > 0:
                 iou = box_iou(bboxes[indices[0]].unsqueeze(0), bboxes[indices])
-                overlapped = torch.nonzero( iou[0] > iou_threshold ).squeeze(1)
+                overlapped = torch.nonzero( iou[0] >= iou_threshold ).squeeze(1)
                 non_overlapped = torch.nonzero( iou[0] < iou_threshold ).squeeze(1)
-                if overlapped.numel()!=0:
-                    clusters.append(bboxes[indices[overlapped]])
+                # if overlapped.numel()!=0:
+                clusters.append(bboxes[indices[overlapped]])
                 indices = indices[non_overlapped]
 
         return clusters
@@ -240,7 +243,7 @@ class PostProcessor():
         # Return filtered boxes, restoring original order
         return sorted_indices[filtered_idx] 
 
-    def __tighten_bboxes(self, img : Image, bboxes : torch.Tensor, varience_threshold : float) -> torch.Tensor :
+    def __tighten_bboxes(self, image : np.ndarray, bboxes : torch.Tensor, varience_threshold : float) -> torch.Tensor :
         """
         Tightens bounding boxes by removing unimportant regions, focusing on relevant content.
         
@@ -253,7 +256,7 @@ class PostProcessor():
         
         """
         
-        def determine_optimal_margin(img : Image, global_varience : float ,epsilon: float) -> torch.Tensor:
+        def determine_optimal_margin(image : Image, global_varience : float ,epsilon: float) -> torch.Tensor:
             """
             Determines the optimal margin of an image based on the variance of pixel values
             along vertical and horizontal lines. This function finds the coordinates (x_min, y_min, 
@@ -271,7 +274,7 @@ class PostProcessor():
             to the image's total variance, and (the y-coordinate -1) is stored when the delta ratio exceeds epsilon.
             
             Args:
-                img (PIL.Image): The input image (height x width).
+                image (np.ndarray): The input image (height x width).
                 epsilon (float): The threshold ratio of line variance to image variance. This determines 
                                 when the variance of a line is significantly larger than the total 
                                 image variance.
@@ -281,7 +284,7 @@ class PostProcessor():
                             These coordinates define the region of interest (ROI) in the image.
             """
 
-            def create_mask(image_size : tuple, coordinates: tuple) -> Image:
+            def create_mask(image_size : Tuple, coordinates: Tuple) -> Image:
                 """
                 Creates a binary mask image.
 
@@ -303,8 +306,7 @@ class PostProcessor():
 
                 return mask
             
-
-            width, height = img.size
+            width, height = image.size
 
             x_min= 0
             y_min= 0
@@ -318,7 +320,7 @@ class PostProcessor():
 
                 if not coordinates_status[0]:
                     mask = create_mask((width, height), (i, 0, i+1, height))
-                    left_local_varience = ImageStat.Stat(img, mask).var[0]
+                    left_local_varience = ImageStat.Stat(image, mask).var[0]
 
                     left_varience_ratio = left_local_varience / global_varience
                 
@@ -329,7 +331,7 @@ class PostProcessor():
                     
                 if not coordinates_status[2]:
                     mask = create_mask((width, height), (width-(i+1), 0, width-i, height))
-                    right_lacal_varience = ImageStat.Stat(img, mask).var[0]
+                    right_lacal_varience = ImageStat.Stat(image, mask).var[0]
 
                     right_varience_ratio = right_lacal_varience / global_varience
 
@@ -342,7 +344,7 @@ class PostProcessor():
 
                 if not coordinates_status[1]:
                     mask = create_mask((width, height), (0, i, width, i+1))
-                    top_local_varience = ImageStat.Stat(img, mask).var[0]
+                    top_local_varience = ImageStat.Stat(image, mask).var[0]
 
                     top_varience_ratio = top_local_varience / global_varience
 
@@ -352,7 +354,7 @@ class PostProcessor():
                                         
                 if not coordinates_status[3]:
                     mask = create_mask((width, height), (0, height-(i+1), width, height-i))
-                    bottom_local_varience = ImageStat.Stat(img, mask).var[0]
+                    bottom_local_varience = ImageStat.Stat(image, mask).var[0]
                 
                     bottom_varience_ratio = bottom_local_varience / global_varience
 
@@ -382,24 +384,80 @@ class PostProcessor():
             
             return True
         
-        global_varience = ImageStat.Stat(img).var[0]
+        image = Image.fromarray(image)
+
+        global_varience = ImageStat.Stat(image).var[0]
 
         if global_varience!=0:
 
             for i, bbox in enumerate(bboxes):
                 
-                cropped_img = img.crop(tuple(bbox.tolist()))
-                optimal_cordinates = determine_optimal_margin(cropped_img, global_varience, varience_threshold)
+                cropped_image = image.crop(tuple(bbox.tolist()))
+                optimal_cordinates = determine_optimal_margin(cropped_image, global_varience, varience_threshold)
                 
-                if is_bbox_valid(optimal_cordinates) :
-                    
-                    bbox = torch.tensor(
-                        [bbox[0]+optimal_cordinates[0],
-                        bbox[1]+optimal_cordinates[1],
-                        bbox[0]+optimal_cordinates[2],
-                        bbox[1]+optimal_cordinates[3]]
-                        )
 
-                bboxes[i] = bbox
+                if is_bbox_valid(optimal_cordinates) :
+               
+                    adjusted_bbox = torch.tensor(
+                            [bbox[0]+optimal_cordinates[0],
+                            bbox[1]+optimal_cordinates[1],
+                            bbox[0]+optimal_cordinates[2],
+                            bbox[1]+optimal_cordinates[3]]
+                            )
+
+                    bboxes[i] = adjusted_bbox
 
         return bboxes
+
+def remove_invalid_bboxes(bboxes: torch.Tensor, image_size: List) -> torch.Tensor:
+        
+    def is_bbox_outside_image(bbox : torch.Tensor, image_size : List) -> bool :
+        
+        height , width = image_size
+        x_min, y_min, x_max, y_max = map(int, bbox)
+
+        if x_min<0 or x_max>width or y_min<0 or y_max>height:
+            return True
+        
+    
+        
+        return False
+    
+    filtered_indices = torch.ones(len(bboxes), dtype=torch.bool)
+    for i, bbox in enumerate(bboxes):
+        if is_bbox_outside_image(bbox, image_size):
+            filtered_indices[i] = False
+
+    return filtered_indices
+
+def is_valid_polygon(polygon:List)->bool:
+    
+    x_coords = polygon[:, 0]  # Extract x coordinates
+    y_coords = polygon[:, 1]  # Extract y coordinates
+
+    xmin, xmax = min(x_coords), max(x_coords)
+    ymin, ymax = min(y_coords), max(y_coords)
+
+    if xmax==xmin or ymin==ymax:
+        return False
+    
+    return True
+
+def convert_polygon_to_bbox(polygon: List) -> List:
+
+    x_coords = polygon[:, 0]  # Extract x coordinates
+    y_coords = polygon[:, 1]  # Extract y coordinates
+
+    xmin, xmax = min(x_coords), max(x_coords)
+    ymin, ymax = min(y_coords), max(y_coords)
+    
+    return [xmin, ymin, xmax, ymax]
+
+def convert_masks_to_polygons(masks: torch.Tensor) -> List:
+    
+    polygons=[]
+    for mask in masks:
+        contours, _ = bitmap_to_polygon(mask)
+        polygons.append(contours)
+
+    return polygons
