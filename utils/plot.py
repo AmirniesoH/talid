@@ -1,11 +1,10 @@
-from PIL import Image
 import torch
 import numpy as np
 import cv2
-import numpy as np
 import torch
+import random
 
-def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.Tensor, label_map: dict, color_map: dict, scores: torch.Tensor = None, show_label: bool = True, only_text: bool = False) -> np.ndarray:
+def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.Tensor, label_map: dict, color_map: dict, scores: torch.Tensor = None, show_label: bool = True, text_only: bool = False) -> np.ndarray:
     """
     Draw bounding boxes with labels on the image using OpenCV.
 
@@ -24,10 +23,10 @@ def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.T
     """
     copied_image = image.copy()
 
-    for i in range(bboxes.size(0)):
+    for i in range(len(bboxes)):
         label = label_map.get(int(labels_indices[i]), "Unknown")
 
-        if only_text and "Text" not in label:
+        if text_only and "Text" not in label:
             continue
 
         bbox = bboxes[i].tolist()
@@ -60,8 +59,7 @@ def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.T
             
     return copied_image
 
-
-def draw_masks(image: np.ndarray, masks: torch.Tensor, labels_indices: torch.Tensor, label_map: dict, color_map: dict, only_text: bool = False) -> np.ndarray:
+def draw_masks(image: np.ndarray, masks: torch.Tensor, labels_indices: torch.Tensor = None, label_map: dict = None, color_map: dict = None, text_only: bool = False) -> np.ndarray:
     """
     Draw segmentation masks on the image.
 
@@ -83,19 +81,24 @@ def draw_masks(image: np.ndarray, masks: torch.Tensor, labels_indices: torch.Ten
     
     for i, mask in enumerate(masks):
         
-        label = label_map.get(int(labels_indices[i]), "Unknown")
+        if label_map!=None and labels_indices!=None:
+        
+            label = label_map.get(int(labels_indices[i]), "Unknown")
 
-        if only_text and "Text" not in label:
-            continue
+            if text_only and "Text" not in label:
+                continue
 
         mask = mask.astype(np.uint8) * 255  # Convert mask to binary (0 or 255)
         
-        color = color_map.get(label, (255, 255, 255))  # Default to white (BGR)
+        if color_map==None:
+            color = tuple(random.choices(range(256), k=3))
+        else:
+            color = color_map.get(label, (255, 255, 255))  # Default to white (BGR)
         
         # Apply mask with transparency
         mask_overlay[mask > 0] = color
     
     # Blend original image with mask overlay
-    copied_image = cv2.addWeighted(copied_image, 0.8, mask_overlay, 0.2, 0)
+    copied_image = cv2.addWeighted(copied_image, 0.6, mask_overlay, 0.4, 0)
     
     return copied_image

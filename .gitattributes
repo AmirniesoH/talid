@@ -1,1 +1,0 @@
-checkpoints/rtmdet_ins_primalayout.pth filter=lfs diff=lfs merge=lfs -text

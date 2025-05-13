@@ -172,6 +172,7 @@ cython_debug/
 
 # Model files
 *.pth
+*.pt
 *.model
 *.bin
 *.h5

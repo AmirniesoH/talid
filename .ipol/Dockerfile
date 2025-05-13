@@ -18,7 +18,8 @@ RUN mkdir -p $bin
 WORKDIR $bin
 COPY . .
 
-RUN wget -O ${bin}/checkpoints/rtmdet_ins_primalayout.pth "https://www.dropbox.com/scl/fi/lrqaqnbk456tqoj0vo6if/rtmdet_ins_primalayout.pth?rlkey=tj3vtwz24w9et1qupkk3nqqo8&st=dcflfgvc&dl=1"
+RUN wget -O ${bin}/checkpoints/LDLD_LayoutDetection_Model.pth "https://www.dropbox.com/scl/fi/w6gtvzubj9io2gt31xmhg/LDLD_LayoutDetection_Model.pth?rlkey=2i2rmn020a2fqiba20tspmqfc&st=ctca8lk9&dl=1"
+RUN wget -O ${bin}/checkpoints/LDLD_LineDetection_Model.pt "https://www.dropbox.com/scl/fi/r5fc4epkazb8ttbwjpqb7/LDLD_LineDetection_Model.pt?rlkey=toct8vx8ah5xf6mk6zushn9cl&st=wjyf1s4c&dl=1"
 
 # the execution will happen in the folder /workdir/exec
 # it will be created by IPOL

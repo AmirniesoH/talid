@@ -6,6 +6,7 @@ mmengine>=0.0.0
 wheel>=0.0.0
 numpy<2.0.0,>=1.0.0
 opencv-contrib-python-headless==4.10.0.84
+ultralytics>=0.0.0
 
 --find-links https://download.openmmlab.com/mmcv/dist/cpu/torch2.1/index.html
 mmcv==2.1.0
