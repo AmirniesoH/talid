@@ -18,6 +18,8 @@ RUN mkdir -p $bin
 WORKDIR $bin
 COPY . .
 
+RUN mkdir -p $bin/checkpoints
+
 RUN wget -O ${bin}/checkpoints/LDLD_LayoutDetection_Model.pth "https://www.dropbox.com/scl/fi/w6gtvzubj9io2gt31xmhg/LDLD_LayoutDetection_Model.pth?rlkey=2i2rmn020a2fqiba20tspmqfc&st=ctca8lk9&dl=1"
 RUN wget -O ${bin}/checkpoints/LDLD_LineDetection_Model.pt "https://www.dropbox.com/scl/fi/r5fc4epkazb8ttbwjpqb7/LDLD_LineDetection_Model.pt?rlkey=toct8vx8ah5xf6mk6zushn9cl&st=wjyf1s4c&dl=1"
 
