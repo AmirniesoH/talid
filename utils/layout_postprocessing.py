@@ -198,20 +198,20 @@ def identify_high_overlap_bboxes(bboxes: torch.Tensor, scores:torch.Tensor, over
     # Return filtered boxes, restoring original order
     return sorted_indices[filtered_indices] 
 
-def tighten_bboxes(image : np.ndarray, bboxes : torch.Tensor, varience_threshold : float) -> torch.Tensor :
+def tighten_bboxes(image : np.ndarray, bboxes : torch.Tensor, variance_threshold : float) -> torch.Tensor :
     """
     Tightens bounding boxes by removing unimportant regions, focusing on relevant content.
     
     Args:
         bboxes (Tensor[N, 4]): A tensor containing bounding boxes in the format (x_min, y_min, x_max, y_max).
-        delta_varience_threshold (float): Threshold for identifying optimal margins to exclude insignificant regions from bounding boxes.
+        delta_variance_threshold (float): Threshold for identifying optimal margins to exclude insignificant regions from bounding boxes.
 
     Returns:
         Tensor: A tensor of tightened bounding boxes adjusted to enclose only relevant regions.
     
     """
     
-    def determine_optimal_margin(image : Image, global_varience : float ,epsilon: float) -> torch.Tensor:
+    def determine_optimal_margin(image : Image, global_variance : float ,epsilon: float) -> torch.Tensor:
         """
         Determines the optimal margin of an image based on the variance of pixel values
         along vertical and horizontal lines. This function finds the coordinates (x_min, y_min, 
@@ -275,22 +275,22 @@ def tighten_bboxes(image : np.ndarray, bboxes : torch.Tensor, varience_threshold
 
             if not coordinates_status[0]:
                 mask = create_mask((width, height), (i, 0, i+1, height))
-                left_local_varience = ImageStat.Stat(image, mask).var[0]
+                left_local_variance = ImageStat.Stat(image, mask).var[0]
 
-                left_varience_ratio = left_local_varience / global_varience
+                left_variance_ratio = left_local_variance / global_variance
             
-                if abs(left_varience_ratio) > epsilon:
+                if abs(left_variance_ratio) > epsilon:
                     x_min=i
                     coordinates_status[0] = True
 
                 
             if not coordinates_status[2]:
                 mask = create_mask((width, height), (width-(i+1), 0, width-i, height))
-                right_lacal_varience = ImageStat.Stat(image, mask).var[0]
+                right_lacal_variance = ImageStat.Stat(image, mask).var[0]
 
-                right_varience_ratio = right_lacal_varience / global_varience
+                right_variance_ratio = right_lacal_variance / global_variance
 
-                if abs(right_varience_ratio) > epsilon:
+                if abs(right_variance_ratio) > epsilon:
                     x_max = width-i
                     coordinates_status[2] = True
 
@@ -299,21 +299,21 @@ def tighten_bboxes(image : np.ndarray, bboxes : torch.Tensor, varience_threshold
 
             if not coordinates_status[1]:
                 mask = create_mask((width, height), (0, i, width, i+1))
-                top_local_varience = ImageStat.Stat(image, mask).var[0]
+                top_local_variance = ImageStat.Stat(image, mask).var[0]
 
-                top_varience_ratio = top_local_varience / global_varience
+                top_variance_ratio = top_local_variance / global_variance
 
-                if abs(top_varience_ratio) > epsilon:
+                if abs(top_variance_ratio) > epsilon:
                     y_min=i
                     coordinates_status[1] = True
                                     
             if not coordinates_status[3]:
                 mask = create_mask((width, height), (0, height-(i+1), width, height-i))
-                bottom_local_varience = ImageStat.Stat(image, mask).var[0]
+                bottom_local_variance = ImageStat.Stat(image, mask).var[0]
             
-                bottom_varience_ratio = bottom_local_varience / global_varience
+                bottom_variance_ratio = bottom_local_variance / global_variance
 
-                if abs(bottom_varience_ratio) > epsilon:
+                if abs(bottom_variance_ratio) > epsilon:
                     y_max = height-i
                     coordinates_status[3] = True
 
@@ -341,14 +341,14 @@ def tighten_bboxes(image : np.ndarray, bboxes : torch.Tensor, varience_threshold
     
     image = Image.fromarray(image)
 
-    global_varience = ImageStat.Stat(image).var[0]
+    global_variance = ImageStat.Stat(image).var[0]
 
-    if global_varience!=0:
+    if global_variance!=0:
 
         for i, bbox in enumerate(bboxes):
             
             cropped_image = image.crop(tuple(bbox.tolist()))
-            optimal_cordinates = determine_optimal_margin(cropped_image, global_varience, varience_threshold)
+            optimal_cordinates = determine_optimal_margin(cropped_image, global_variance, variance_threshold)
             
 
             if is_bbox_valid(optimal_cordinates) :

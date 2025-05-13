@@ -101,7 +101,7 @@ class LayoutDetector():
 
         return filtered_indices 
 
-    def postpocess(self, image: np.ndarray, bboxes: torch.Tensor, scores: torch.Tensor, label_indices: torch.Tensor, iou_threshold: float, overlap_threshold: float, varience_threshold: float) -> Dict:
+    def postpocess(self, image: np.ndarray, bboxes: torch.Tensor, scores: torch.Tensor, label_indices: torch.Tensor, iou_threshold: float, overlap_threshold: float, variance_threshold: float) -> Dict:
         
         image_height, image_width = image.shape[:2]
         
@@ -150,7 +150,7 @@ class LayoutDetector():
             postprocessed_scores_per_label = torch.stack(postprocessed_scores_per_label)
             
             # Tighten Bboxes
-            postprocessed_bboxes_per_label = tighten_bboxes(image, postprocessed_bboxes_per_label, varience_threshold)
+            postprocessed_bboxes_per_label = tighten_bboxes(image, postprocessed_bboxes_per_label, variance_threshold)
 
             # Identity high overlap bboxes
             filtered_indices = identify_high_overlap_bboxes(postprocessed_bboxes_per_label, postprocessed_scores_per_label, overlap_threshold)

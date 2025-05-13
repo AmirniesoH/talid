@@ -13,7 +13,7 @@ def make_parser():
     # Postprocessing parameters for layout detection
     parser.add_argument("--layout_nms_threshold", type=float, default=0.5, help="NMS threshold")
     parser.add_argument("--layout_iou_threshold", type=float, default=0.4, help="IOU threshold to aggregate bboxes")
-    parser.add_argument("--layout_varience_threshold", type=float, default=0.01, help="varience threshold to determine optimal margin")
+    parser.add_argument("--layout_variance_threshold", type=float, default=0.01, help="variance threshold to determine optimal margin")
     parser.add_argument("--layout_overlap_threshold", type=float, default=0.85, help="overlap threshold to drop high overlap bboxes")
     
     # Line detection parameters

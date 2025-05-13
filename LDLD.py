@@ -85,7 +85,7 @@ def main(args):
                                                             layout_label_indices, 
                                                             args.layout_iou_threshold,
                                                             args.layout_overlap_threshold, 
-                                                            args.layout_varience_threshold)
+                                                            args.layout_variance_threshold)
         
         postprocessed_layout_bboxes = postprocessed_layout_detections['bboxes']
         postprocessed_layout_scores = postprocessed_layout_detections['scores']
