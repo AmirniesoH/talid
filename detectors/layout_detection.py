@@ -23,7 +23,7 @@ class LayoutDetector():
     def __init__(self, config_path: str, checkpoint_path: str, confidence_threshold: float, device: str,):
         
         config = Config.fromfile(config_path)
-        config.model.test_cfg.nms['iou_threshold'] = 0.5
+        config.model.test_cfg.nms['iou_threshold'] = 1.0
         config.model.test_cfg.max_per_img = None
         config.model.test_cfg.mask_thr_binary = 0.2
         config.model.test_cfg.score_thr = confidence_threshold
