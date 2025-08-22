@@ -1,9 +1,9 @@
 auto_scale_lr = dict(base_batch_size=16, enable=False)
 backend_args = None
-base_lr = 8e-05
+base_lr = 0.00016
 custom_hooks = [
     dict(
-        switch_epoch=499,
+        switch_epoch=299,
         switch_pipeline=[
             dict(backend_args=None, type='LoadImageFromFile'),
             dict(type='LoadAnnotations', with_bbox=True),
@@ -39,7 +39,7 @@ custom_hooks = [
         ],
         type='PipelineSwitchHook'),
 ]
-data_root = '/content/mmdetection/data/LayoutDetection_Dataset_Prepared_to_RTMDet/'
+data_root = '/content/mmdetection/data/ocr_berrutti_prepared_for_rtmdet_ins_v2/'
 dataset_type = 'CocoDataset'
 default_hooks = dict(
     checkpoint=dict(
@@ -70,73 +70,16 @@ img_scales = [
 ]
 interval = 10
 launcher = 'none'
-load_from = '/content/drive/MyDrive/Lab/OCR/Layout_detection_ICDAR2025/epoch_155.pth'
+load_from = '/content/drive/MyDrive/Lab/OCR/IPOL-OCR-Berrutti/ocr-berrutti-rtmdet-ins-results/epoch_225.pth'
 log_level = 'INFO'
 log_processor = dict(by_epoch=True, type='LogProcessor', window_size=50)
-max_epochs = 500
+max_epochs = 300
 metainfo = dict(
-    classes=(
-        'TextRegion',
-        'ImageRegion',
-        'NoiseRegion',
-        'MathRegion',
-        'LineDrawingRegion',
-        'TableRegion',
-        'SeparatorRegion',
-        'GraphicRegion',
-        'ChartRegion',
-        'FrameRegion',
-    ),
-    palette=[
-        (
-            255,
-            0,
-            0,
-        ),
+    classes='Text', palette=[
         (
             0,
             0,
             255,
-        ),
-        (
-            0,
-            255,
-            0,
-        ),
-        (
-            0,
-            128,
-            128,
-        ),
-        (
-            255,
-            255,
-            0,
-        ),
-        (
-            0,
-            255,
-            255,
-        ),
-        (
-            255,
-            0,
-            255,
-        ),
-        (
-            128,
-            0,
-            128,
-        ),
-        (
-            255,
-            165,
-            0,
-        ),
-        (
-            128,
-            128,
-            0,
         ),
     ])
 model = dict(
@@ -169,7 +112,7 @@ model = dict(
         loss_mask=dict(
             eps=5e-06, loss_weight=2.0, reduction='mean', type='DiceLoss'),
         norm_cfg=dict(requires_grad=True, type='SyncBN'),
-        num_classes=10,
+        num_classes=1,
         pred_kernel_size=1,
         share_conv=True,
         stacked_convs=2,
@@ -214,97 +157,39 @@ model = dict(
         pos_weight=-1),
     type='RTMDet')
 optim_wrapper = dict(
-    optimizer=dict(lr=8e-05, type='AdamW', weight_decay=0.05),
+    optimizer=dict(lr=0.00016, type='AdamW', weight_decay=0.05),
     paramwise_cfg=dict(
         bias_decay_mult=0, bypass_duplicate=True, norm_decay_mult=0),
     type='OptimWrapper')
 param_scheduler = [
     dict(begin=0, by_epoch=False, end=10, start_factor=1e-05, type='LinearLR'),
     dict(
-        T_max=250,
-        begin=250,
+        T_max=150,
+        begin=150,
         by_epoch=True,
         convert_to_iter_based=True,
-        end=500,
-        eta_min=4.000000000000001e-06,
+        end=300,
+        eta_min=8.000000000000001e-06,
         type='CosineAnnealingLR'),
 ]
 resume = True
 stage2_num_epochs = 1
 test_cfg = dict(type='TestLoop')
 test_dataloader = dict(
-    batch_size=5,
+    batch_size=2,
     dataset=dict(
         ann_file='val.json',
         backend_args=None,
         data_prefix=dict(img='val/'),
         data_root=
-        '/content/mmdetection/data/LayoutDetection_Dataset_Prepared_to_RTMDet/',
-        metainfo=dict(
-            classes=(
-                'TextRegion',
-                'ImageRegion',
-                'NoiseRegion',
-                'MathRegion',
-                'LineDrawingRegion',
-                'TableRegion',
-                'SeparatorRegion',
-                'GraphicRegion',
-                'ChartRegion',
-                'FrameRegion',
+        '/content/mmdetection/data/ocr_berrutti_prepared_for_rtmdet_ins_v2/',
+        metainfo=dict(classes='Text', palette=[
+            (
+                0,
+                0,
+                255,
             ),
-            palette=[
-                (
-                    255,
-                    0,
-                    0,
-                ),
-                (
-                    0,
-                    0,
-                    255,
-                ),
-                (
-                    0,
-                    255,
-                    0,
-                ),
-                (
-                    0,
-                    128,
-                    128,
-                ),
-                (
-                    255,
-                    255,
-                    0,
-                ),
-                (
-                    0,
-                    255,
-                    255,
-                ),
-                (
-                    255,
-                    0,
-                    255,
-                ),
-                (
-                    128,
-                    0,
-                    128,
-                ),
-                (
-                    255,
-                    165,
-                    0,
-                ),
-                (
-                    128,
-                    128,
-                    0,
-                ),
-            ]),
+        ]),
         pipeline=[
             dict(backend_args=None, type='LoadImageFromFile'),
             dict(keep_ratio=True, scale=(
@@ -341,7 +226,7 @@ test_dataloader = dict(
     sampler=dict(shuffle=False, type='DefaultSampler'))
 test_evaluator = dict(
     ann_file=
-    '/content/mmdetection/data/LayoutDetection_Dataset_Prepared_to_RTMDet/val.json',
+    '/content/mmdetection/data/ocr_berrutti_prepared_for_rtmdet_ins_v2/val.json',
     backend_args=None,
     format_only=False,
     metric=[
@@ -387,7 +272,7 @@ train_cfg = dict(
             1,
         ),
     ],
-    max_epochs=500,
+    max_epochs=300,
     type='EpochBasedTrainLoop',
     val_interval=1)
 train_dataloader = dict(
@@ -398,73 +283,15 @@ train_dataloader = dict(
         backend_args=None,
         data_prefix=dict(img='train/'),
         data_root=
-        '/content/mmdetection/data/LayoutDetection_Dataset_Prepared_to_RTMDet/',
+        '/content/mmdetection/data/ocr_berrutti_prepared_for_rtmdet_ins_v2/',
         filter_cfg=dict(filter_empty_gt=True, min_size=32),
-        metainfo=dict(
-            classes=(
-                'TextRegion',
-                'ImageRegion',
-                'NoiseRegion',
-                'MathRegion',
-                'LineDrawingRegion',
-                'TableRegion',
-                'SeparatorRegion',
-                'GraphicRegion',
-                'ChartRegion',
-                'FrameRegion',
+        metainfo=dict(classes='Text', palette=[
+            (
+                0,
+                0,
+                255,
             ),
-            palette=[
-                (
-                    255,
-                    0,
-                    0,
-                ),
-                (
-                    0,
-                    0,
-                    255,
-                ),
-                (
-                    0,
-                    255,
-                    0,
-                ),
-                (
-                    0,
-                    128,
-                    128,
-                ),
-                (
-                    255,
-                    255,
-                    0,
-                ),
-                (
-                    0,
-                    255,
-                    255,
-                ),
-                (
-                    255,
-                    0,
-                    255,
-                ),
-                (
-                    128,
-                    0,
-                    128,
-                ),
-                (
-                    255,
-                    165,
-                    0,
-                ),
-                (
-                    128,
-                    128,
-                    0,
-                ),
-            ]),
+        ]),
         pipeline=[
             dict(backend_args=None, type='LoadImageFromFile'),
             dict(
@@ -687,78 +514,20 @@ tta_pipeline = [
 ]
 val_cfg = dict(type='ValLoop')
 val_dataloader = dict(
-    batch_size=5,
+    batch_size=2,
     dataset=dict(
         ann_file='val.json',
         backend_args=None,
         data_prefix=dict(img='val/'),
         data_root=
-        '/content/mmdetection/data/LayoutDetection_Dataset_Prepared_to_RTMDet/',
-        metainfo=dict(
-            classes=(
-                'TextRegion',
-                'ImageRegion',
-                'NoiseRegion',
-                'MathRegion',
-                'LineDrawingRegion',
-                'TableRegion',
-                'SeparatorRegion',
-                'GraphicRegion',
-                'ChartRegion',
-                'FrameRegion',
+        '/content/mmdetection/data/ocr_berrutti_prepared_for_rtmdet_ins_v2/',
+        metainfo=dict(classes='Text', palette=[
+            (
+                0,
+                0,
+                255,
             ),
-            palette=[
-                (
-                    255,
-                    0,
-                    0,
-                ),
-                (
-                    0,
-                    0,
-                    255,
-                ),
-                (
-                    0,
-                    255,
-                    0,
-                ),
-                (
-                    0,
-                    128,
-                    128,
-                ),
-                (
-                    255,
-                    255,
-                    0,
-                ),
-                (
-                    0,
-                    255,
-                    255,
-                ),
-                (
-                    255,
-                    0,
-                    255,
-                ),
-                (
-                    128,
-                    0,
-                    128,
-                ),
-                (
-                    255,
-                    165,
-                    0,
-                ),
-                (
-                    128,
-                    128,
-                    0,
-                ),
-            ]),
+        ]),
         pipeline=[
             dict(backend_args=None, type='LoadImageFromFile'),
             dict(keep_ratio=True, scale=(
@@ -795,7 +564,7 @@ val_dataloader = dict(
     sampler=dict(shuffle=False, type='DefaultSampler'))
 val_evaluator = dict(
     ann_file=
-    '/content/mmdetection/data/LayoutDetection_Dataset_Prepared_to_RTMDet/val.json',
+    '/content/mmdetection/data/ocr_berrutti_prepared_for_rtmdet_ins_v2/val.json',
     backend_args=None,
     format_only=False,
     metric=[
@@ -818,4 +587,4 @@ visualizer = dict(
         dict(type='LocalVisBackend'),
         dict(type='TensorboardVisBackend'),
     ])
-work_dir = '/content/drive/MyDrive/Lab/OCR/Layout_detection_ICDAR2025'
+work_dir = '/content/drive/MyDrive/Lab/OCR/IPOL-OCR-Berrutti/ocr-berrutti-rtmdet-ins-results'

@@ -11,29 +11,11 @@ from utils.layout_postprocessing import(identify_bboxes_within_image,
                                         identify_high_overlap_bboxes)
 
 LABEL_MAP_CATALOG = {
-    0: "TextRegion",
-    1: "ImageRegion",
-    2: "NoiseRegion",
-    3: "MathRegion",
-    4: "LineDrawingRegion",
-    5: "TableRegion",
-    6: "SeparatorRegion",
-    7: "GraphicRegion",
-    8: "ChartRegion",
-    9: "FrameRegion" 
+    0: "Text",
 }
 
 COLOR_MAP_CATALOG= {
-    "TextRegion" : (0, 0, 255),
-    "ImageRegion" : (255, 0, 0),
-    "NoiseRegion" : (64, 64, 64),
-    "MathRegion" : (51, 153, 255),
-    "LineDrawingRegion" : (255, 153, 204),
-    "TableRegion" : (102, 204, 0),
-    "SeparatorRegion" : (0, 0, 51),
-    "GraphicRegion" : (153, 153 , 0),
-    "ChartRegion" : (153, 76, 0),
-    "FrameRegion" : (255, 255, 0)
+    "Text" : (0, 0, 255),
 }
 
 class LayoutDetector():
@@ -41,7 +23,7 @@ class LayoutDetector():
     def __init__(self, config_path: str, checkpoint_path: str, confidence_threshold: float, device: str,):
         
         config = Config.fromfile(config_path)
-        config.model.test_cfg.nms['iou_threshold'] = 1.0
+        config.model.test_cfg.nms['iou_threshold'] = 0.5
         config.model.test_cfg.max_per_img = None
         config.model.test_cfg.mask_thr_binary = 0.2
         config.model.test_cfg.score_thr = confidence_threshold
