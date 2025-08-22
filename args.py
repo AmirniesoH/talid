@@ -22,9 +22,6 @@ def make_parser():
     parser.add_argument("--line_overlap_threshold", type=float, default=0.2, help="overlap threshold to drop high overlap bboxes")
     parser.add_argument("--line_trim_threshold", type=float, default=0.7, help="overlap threshold to drop high overlap bboxes")
     
-    #vsualization parameters
-    parser.add_argument("--text_only", type=lambda x: x.lower() == "true", default=False, help="if True, display only text bounding boxes")
-
     parser.add_argument("--device", default="cpu", type=str, help="device to run our model, can either be cpu or gpu",)
     
     return parser.parse_args()
