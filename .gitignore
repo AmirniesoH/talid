@@ -228,7 +228,8 @@ venv.bak/
 *.mp4
 *.png
 
-
+# Explicitly include the specific JSON file
+!DDL.json
 
 
 Miniconda3-latest-Linux-x86_64.sh
