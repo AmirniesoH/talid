@@ -136,8 +136,7 @@ def main(args):
                                            layout_label_indices,
                                            layout_detection.LABEL_MAP_CATALOG,
                                            layout_detection.COLOR_MAP_CATALOG,
-                                           show_label=False,
-                                           text_only=args.text_only)
+                                           show_label=False)
     
     image_with_filtered_layout_bboxes_by_nms = draw_bboxes(image,
                                                            filtered_layout_bboxes_by_nms,
@@ -145,15 +144,13 @@ def main(args):
                                                            label_map=layout_detection.LABEL_MAP_CATALOG,
                                                            color_map=layout_detection.COLOR_MAP_CATALOG,
                                                            scores=filtered_layout_scores_by_nms,
-                                                           show_label=True,
-                                                           text_only=args.text_only)
+                                                           show_label=True)
     
     image_with_filtered_layout_detections_by_nms = draw_masks(image_with_filtered_layout_bboxes_by_nms,
                                                              filtered_layout_masks_by_nms,
                                                              filtered_layout_label_indices_by_nms,
                                                              label_map=layout_detection.LABEL_MAP_CATALOG,
-                                                             color_map=layout_detection.COLOR_MAP_CATALOG,
-                                                             text_only=args.text_only)
+                                                             color_map=layout_detection.COLOR_MAP_CATALOG)
     
     image_with_postprocessed_layout_detections = draw_bboxes(image,
                                                            postprocessed_layout_bboxes,
@@ -161,8 +158,7 @@ def main(args):
                                                            label_map=layout_detection.LABEL_MAP_CATALOG,
                                                            color_map=layout_detection.COLOR_MAP_CATALOG,
                                                            scores=postprocessed_layout_scores,
-                                                           show_label=True,
-                                                           text_only=args.text_only)
+                                                           show_label=True)
     
     # image_with_postprocessed_line_detections = draw_masks(image,
     #                                                       postprocessed_line_masks)

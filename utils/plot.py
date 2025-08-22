@@ -4,7 +4,7 @@ import cv2
 import torch
 import random
 
-def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.Tensor, label_map: dict, color_map: dict, scores: torch.Tensor = None, show_label: bool = True, text_only: bool = False) -> np.ndarray:
+def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.Tensor, label_map: dict, color_map: dict, scores: torch.Tensor = None, show_label: bool = True) -> np.ndarray:
     """
     Draw bounding boxes with labels on the image using OpenCV.
 
@@ -25,9 +25,6 @@ def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.T
 
     for i in range(len(bboxes)):
         label = label_map.get(int(labels_indices[i]), "Unknown")
-
-        if text_only and "Text" not in label:
-            continue
 
         bbox = bboxes[i].tolist()
         x_min, y_min, x_max, y_max = map(int, bbox)
@@ -59,7 +56,7 @@ def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.T
             
     return copied_image
 
-def draw_masks(image: np.ndarray, masks: torch.Tensor, labels_indices: torch.Tensor = None, label_map: dict = None, color_map: dict = None, text_only: bool = False) -> np.ndarray:
+def draw_masks(image: np.ndarray, masks: torch.Tensor, labels_indices: torch.Tensor = None, label_map: dict = None, color_map: dict = None) -> np.ndarray:
     """
     Draw segmentation masks on the image.
 
@@ -84,9 +81,6 @@ def draw_masks(image: np.ndarray, masks: torch.Tensor, labels_indices: torch.Ten
         if label_map!=None and labels_indices!=None:
         
             label = label_map.get(int(labels_indices[i]), "Unknown")
-
-            if text_only and "Text" not in label:
-                continue
 
         mask = mask.astype(np.uint8) * 255  # Convert mask to binary (0 or 255)
         
