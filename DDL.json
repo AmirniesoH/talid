@@ -8,7 +8,7 @@
       "rev": "origin/v2.0.0",
       "dockerfile": ".ipol/Dockerfile"
    },
-   "inputs": [
+  "inputs": [
       {
          "description": "input",
          "max_pixels": "5000*5000",
@@ -37,7 +37,7 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 0.3,
+            "default": 0.2,
             "max": 1,
             "min": 0.001,
             "step": 0.001
@@ -76,7 +76,7 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 0.1,
+            "default": 0.01,
             "max": 0.5,
             "min": 0,
             "step": 0.001
@@ -89,7 +89,67 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 0.8,
+            "default": 0.95,
+            "max": 1,
+            "min": 0,
+            "step": 0.001
+         }
+      },
+      {
+         "id": "text_only",
+         "label": "Text Only",
+         "comments": "If enabled, displays only bounding boxes with associated text labels.",
+         "type": "checkbox",
+         "visible": "params.parameters==1",
+         "default_value": true
+      },
+      {
+         "id": "line_confidence_threshold",
+         "label": "Line Confidence Threshold",
+         "comments": "Minimum confidence score required to classify a detection as valid.",
+         "type": "range",
+         "visible": "params.parameters==1",
+         "values": {
+            "default": 0.1,
+            "max": 1,
+            "min": 0.001,
+            "step": 0.001
+         }
+      },
+      {
+         "id": "line_nms_threshold",
+         "label": "Line NMS Threshold",
+         "comments": "Threshold used during Non-Maximum Suppression (NMS) to filter overlapping bounding boxes.",
+         "type": "range",
+         "visible": "params.parameters==1",
+         "values": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "step": 0.001
+         }
+      },
+      {
+         "id": "line_overlap_threshold",
+         "label": "Line Overlap Threshold",
+         "comments": "Threshold for removing masks with excessive overlap.",
+         "type": "range",
+         "visible": "params.parameters==1",
+         "values": {
+            "default": 0.7,
+            "max": 1,
+            "min": 0,
+            "step": 0.001
+         }
+      },
+      {
+         "id": "line_trim_threshold",
+         "label": "Line Trim Threshold",
+         "comments": "A threshold that, if the intersection between two masks is below it, removes the intersecting area from the larger mask.",
+         "type": "range",
+         "visible": "params.parameters==1",
+         "values": {
+            "default": 0.2,
             "max": 1,
             "min": 0,
             "step": 0.001
@@ -111,6 +171,9 @@
             },
             "Postprocessed Layout Detections": {
                "img": "postprocessed_layout_detections.png"
+            },
+            "Postprocessed Line Detections": {
+               "img": "postprocessed_line_detections.png"
             }
          }
       },
@@ -126,7 +189,8 @@
          "input_0.png": "Input image",
          "raw_layout_detections.png": "Raw Layout Detections",
          "filtered_layout_detections_by_nms.png": "Filtered Layout Detections By NMS",
-         "postprocessed_layout_detections.png": "Postprocessed Layout Detections"
+         "postprocessed_layout_detections.png": "Postprocessed Layout Detections",
+         "postprocessed_line_detections.png": "Postprocessed Line Detections"
       },
       "info": {
          "run_time": "run time"
@@ -137,9 +201,14 @@
          "layout_nms_threshold",
          "layout_iou_threshold",
          "layout_variance_threshold",
-         "layout_overlap_threshold"
+         "layout_overlap_threshold",
+         "text_only",
+         "line_confidence_threshold",
+         "line_nms_threshold",
+         "line_overlap_threshold",
+         "line_trim_threshold"
       ],
       "stdout.txt": "additional_info_file"
    },
-   "run": "python $bin/LDLD.py --input $input_0  --layout_confidence_threshold $layout_confidence_threshold --layout_nms_threshold $layout_nms_threshold --layout_iou_threshold $layout_iou_threshold --layout_variance_threshold $layout_variance_threshold --layout_overlap_threshold $layout_overlap_threshold"
+   "run": "python $bin/LDLD.py --input $input_0  --layout_confidence_threshold $layout_confidence_threshold --layout_nms_threshold $layout_nms_threshold --layout_iou_threshold $layout_iou_threshold --layout_variance_threshold $layout_variance_threshold --layout_overlap_threshold $layout_overlap_threshold --line_confidence_threshold $line_confidence_threshold --line_nms_threshold $line_nms_threshold --line_overlap_threshold $line_overlap_threshold --line_trim_threshold $line_trim_threshold --text_only $text_only "
 }
