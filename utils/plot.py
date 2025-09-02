@@ -32,7 +32,7 @@ def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.T
         color = color_map.get(label, (255, 255, 255))  # Default to white (BGR)
         
         # Draw bounding box
-        cv2.rectangle(copied_image, (x_min, y_min), (x_max, y_max), color, thickness=2)
+        cv2.rectangle(copied_image, (x_min, y_min), (x_max, y_max), color, thickness=1)
 
         if show_label:
             if scores!=None:
