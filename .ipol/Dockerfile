@@ -21,6 +21,7 @@ COPY . .
 RUN mkdir -p $bin/checkpoints
 
 RUN wget -O ${bin}/checkpoints/TextDetection.pth "https://www.dropbox.com/scl/fi/dyv56qgikjh12gd5m0kxc/TextDetection.pth?rlkey=bphaqf6u9qmnvnnn52ypusf9m&st=vch79up5&dl=1"
+RUN wget -O ${bin}/checkpoints/LineDetection.pt "https://www.dropbox.com/scl/fi/tdgpk2w64vzu7u1un0djk/LineDetection.pt?rlkey=31073jl6ftmq3en1030wiexzs&st=k9c0bn4r&dl=1"
 
 # the execution will happen in the folder /workdir/exec
 # it will be created by IPOL
