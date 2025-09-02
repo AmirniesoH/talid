@@ -1,6 +1,6 @@
 
 from args import make_parser
-from detectors import layout_detection
+from detectors import layout_detection, line_detection
 from utils.plot import draw_bboxes, draw_masks
 from utils.logger import setup_logger
 import torch
@@ -18,7 +18,7 @@ def main(args):
     ROOT = os.path.dirname(os.path.realpath(__file__))
     layout_checkpoint_path = os.path.join(ROOT, "checkpoints/TextDetection.pth")
     layout_config_path = os.path.join(ROOT, "configs/TextDetection.py")
-    # line_checkpoint_path= os.path.join(ROOT, "checkpoints/LDLD_LineDetection_Model.pt")
+    line_checkpoint_path= os.path.join(ROOT, "checkpoints/LineDetection.pt")
     
     # Read the image
     image = mmcv.imread(args.input)
@@ -95,40 +95,38 @@ def main(args):
             message = """Warning : Post-processing on the layout detections is not possible. Please change the related parameters to enable the postprocessing.
     Notice: If post-processing on the layout detections is not possible, no lines will be detected."""
             logger.warning(message)
-        # else:
-        #     logger.info("Initializing the Model for Line Detection ... .")
-
-        #     # Initialize line detector
-        #     line_detector = line_detection.LineDetector(checkpoint_path=line_checkpoint_path,
-        #                                             confidence_threshold=args.line_confidence_threshold,
-        #                                             nms_threshold=args.line_nms_threshold)
-            
-        #     logger.info("Detecting text lines using layout detection...")
-
-        #     line_detections = line_detector.predict_using_layout_detections(image,
-        #                                                                     postprocessed_layout_detections)
-            
-        #     if len(line_detections)==0:
-        #         message = "Warning: There aren't any line detections."
-        #         logger.warning(message)
-        #     else:
-        #         logger.info("Post-processing on the Line Detections ... .")
-
-        #         # PostProcess line detections
-        #         postprocessed_line_detections = line_detector.postprocess(image,
-        #                                                     line_detections['polygons'],
-        #                                                     args.line_overlap_threshold,
-        #                                                     args.line_trim_threshold)
-            
-        #         postprocessed_line_masks = postprocessed_line_detections['masks']
-
-        #         if postprocessed_line_masks.numel()==0:
-        #             message = """Warning : Post-processing on the line detections is not possible. Please change the related parameters to enable the postprocessing."""
-        #             logger.warning(message)
-        #         else :
-                    # message = "Done successfully"
         else:
-            message = "Done successfully"
+            logger.info("Initializing the Model for Line Detection ... .")
+
+            # Initialize line detector
+            line_detector = line_detection.LineDetector(checkpoint_path=line_checkpoint_path,
+                                                    confidence_threshold=args.line_confidence_threshold,
+                                                    nms_threshold=args.line_nms_threshold)
+            
+            logger.info("Detecting text lines using layout detection...")
+
+            line_detections = line_detector.predict_using_layout_detections(image,
+                                                                            postprocessed_layout_detections)
+            
+            if len(line_detections)==0:
+                message = "Warning: There aren't any line detections."
+                logger.warning(message)
+            else:
+                logger.info("Post-processing on the Line Detections ... .")
+
+                # PostProcess line detections
+                postprocessed_line_detections = line_detector.postprocess(image,
+                                                            line_detections['polygons'],
+                                                            args.line_overlap_threshold,
+                                                            args.line_trim_threshold)
+            
+                postprocessed_line_masks = postprocessed_line_detections['masks']
+
+                if postprocessed_line_masks.numel()==0:
+                    message = """Warning : Post-processing on the line detections is not possible. Please change the related parameters to enable the postprocessing."""
+                    logger.warning(message)
+                else :
+                    message = "Done successfully"
 
     # Visualization 
     image_with_raw_layout_detections = draw_bboxes(image,
@@ -160,15 +158,15 @@ def main(args):
                                                            scores=postprocessed_layout_scores,
                                                            show_label=True)
     
-    # image_with_postprocessed_line_detections = draw_masks(image,
-    #                                                       postprocessed_line_masks)
+    image_with_postprocessed_line_detections = draw_masks(image,
+                                                          postprocessed_line_masks)
     
     # Save results
     format = '.png'
     mmcv.imwrite(image_with_raw_layout_detections, f"raw_layout_detections{format}")
     mmcv.imwrite(image_with_filtered_layout_detections_by_nms, f"filtered_layout_detections_by_nms{format}")
     mmcv.imwrite(image_with_postprocessed_layout_detections, f"postprocessed_layout_detections{format}")
-    # mmcv.imwrite(image_with_postprocessed_line_detections, f"postprocessed_line_detections{format}")
+    mmcv.imwrite(image_with_postprocessed_line_detections, f"postprocessed_line_detections{format}")
 
     # Save a log for the user
     with open("stdout.txt", 'w') as file:
