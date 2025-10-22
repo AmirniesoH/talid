@@ -18,10 +18,10 @@ RUN mkdir -p $bin
 WORKDIR $bin
 COPY . .
 
-RUN mkdir -p $bin/checkpoints
+RUN mkdir -p $bin/models
 
-RUN wget -O ${bin}/checkpoints/TextDetection.pth "https://www.dropbox.com/scl/fi/dyv56qgikjh12gd5m0kxc/TextDetection.pth?rlkey=bphaqf6u9qmnvnnn52ypusf9m&st=vch79up5&dl=1"
-RUN wget -O ${bin}/checkpoints/LineDetection.pt "https://www.dropbox.com/scl/fi/tdgpk2w64vzu7u1un0djk/LineDetection.pt?rlkey=31073jl6ftmq3en1030wiexzs&st=k9c0bn4r&dl=1"
+RUN wget -O ${bin}/models/TextDetector.pth "https://www.dropbox.com/scl/fi/5o5f64gs9ofa3tzcp3krf/TextDetector.pth?rlkey=kuqhfqf5s4ubismt4fqs2dqax&st=6suq6o4d&dl=1"
+RUN wget -O ${bin}/models/LineDetector.pth "https://www.dropbox.com/scl/fi/audkhbmmo88s34elwd4ok/LineDetector.pth?rlkey=o7bgqmhqvnmzp0nm6k0e50k1m&st=ozvw4j8j&dl=1"
 
 # the execution will happen in the folder /workdir/exec
 # it will be created by IPOL

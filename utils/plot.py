@@ -2,75 +2,117 @@ import torch
 import numpy as np
 import cv2
 import torch
-import random
 
-def draw_bboxes(image: np.ndarray, bboxes: torch.Tensor, labels_indices: torch.Tensor, label_map: dict, color_map: dict, scores: torch.Tensor = None, show_label: bool = True) -> np.ndarray:
+def draw_bboxes(image: np.ndarray,
+                bboxes: torch.Tensor,
+                **kwargs) -> np.ndarray:
     """
-    Draw bounding boxes with labels on the image using OpenCV.
+    Draw bounding boxes (and optional labels) on an image for visualization.
+
+    This function overlays rectangular bounding boxes on a copy of the input image.
+    It optionally annotates each box with a class name and confidence score. 
+    The resulting image can be used for inspection, debugging, or presentation of
+    detection results.
 
     Args:
-        image (np.ndarray): The input image (BGR format).
-        bboxes (torch.Tensor): A tensor of shape (N, 4) with bounding boxes (x_min, y_min, x_max, y_max).
-        labels_indices (torch.Tensor): A tensor of shape (N) containing label indices.
-        label_map (dict): A dictionary mapping label indices to label names.
-        color_map (dict): A dictionary mapping label names to colors (BGR format).
-        scores (torch.Tensor, optional): A tensor of shape (N) containing confidence scores. Defaults to None.
-        show_label (bool, optional): Whether to display labels. Defaults to True.
-        only_text (bool, optional): If True, only show labels and scores as textual output without drawing. Defaults to False.
+        image (np.ndarray): The input image in BGR format (as used by OpenCV).
+        bboxes (torch.Tensor): Tensor of shape (N, 4) containing bounding boxes in 
+            (x1, y1, x2, y2) format, where coordinates are pixel values.
+
+    Keyword Args:
+        scores (torch.Tensor, optional): Tensor of shape (N,) containing confidence
+            scores for each bounding box. If provided along with `class_name`, the 
+            label "<class_name>: <score>" is drawn above each box.
+        class_name (str, optional): Name of the object class to display in the label.
+            Typically used for single-class detectors.
+        color (Tuple[int, int, int], optional): Color of the bounding box in BGR format.
+            Defaults to (0, 0, 255) (red).
+        thickness (int, optional): Line thickness for the bounding box edges.
+            Defaults to 2.
 
     Returns:
-        np.ndarray: The image with bounding boxes and labels drawn.
+        np.ndarray: A copy of the input image with bounding boxes and optional labels 
+        drawn on it.
     """
+    # Initialize optional parameters
+    scores = kwargs.get("scores", None)
+    class_name = kwargs.get("class_name", None)
+    color = kwargs.get("color", (0, 0, 255))
+    thickness = kwargs.get("thickness", 2)
+
     copied_image = image.copy()
 
     for i in range(len(bboxes)):
-        label = label_map.get(int(labels_indices[i]), "Unknown")
 
         bbox = bboxes[i].tolist()
         x_min, y_min, x_max, y_max = map(int, bbox)
 
-        color = color_map.get(label, (255, 255, 255))  # Default to white (BGR)
-        
         # Draw bounding box
-        cv2.rectangle(copied_image, (x_min, y_min), (x_max, y_max), color, thickness=1)
+        cv2.rectangle(copied_image,
+                      (x_min, y_min),
+                      (x_max, y_max),
+                      color,
+                      thickness=thickness)
 
-        if show_label:
-            if scores!=None:
-                score = scores[i]
-                label_text = f"{label}: {score:.2f}"
-            else:
-                label_text = label
-
-            # Get text size
+        if class_name!= None and scores!=None:
+            
+            label = f"{class_name}: {scores[i].item():.2f}"
             font = cv2.FONT_HERSHEY_SIMPLEX
             font_scale = 0.5
             font_thickness = 1
-            text_size, _ = cv2.getTextSize(label_text, font, font_scale, font_thickness)
+            text_size, _ = cv2.getTextSize(label, font, font_scale, font_thickness)
             text_w, text_h = text_size
 
             # Draw filled rectangle for text background
-            cv2.rectangle(copied_image, (x_min, y_min - text_h - 5), (x_min + text_w, y_min), (0, 0, 0), thickness=-1)
+            cv2.rectangle(copied_image,
+                          (x_min, y_min - text_h - 5),
+                          (x_min + text_w, y_min),
+                          (0, 0, 0),
+                          thickness=-1)
 
             # Draw label text
-            cv2.putText(copied_image, label_text, (x_min, y_min - 5), font, font_scale, (255, 255, 255), font_thickness, lineType=cv2.LINE_AA)
+            cv2.putText(copied_image,
+                        label,
+                        (x_min, y_min - 5),
+                        font, font_scale,
+                        (255, 255, 255),
+                        font_thickness,
+                        lineType=cv2.LINE_AA)
             
     return copied_image
 
-def draw_masks(image: np.ndarray, masks: torch.Tensor, labels_indices: torch.Tensor = None, label_map: dict = None, color_map: dict = None) -> np.ndarray:
+def draw_masks(image: np.ndarray,
+               masks: torch.Tensor,
+               **kwargs) -> np.ndarray:
     """
-    Draw segmentation masks on the image.
+    Overlay segmentation masks on an image for visualization.
+
+    This function blends binary masks onto the input image using a specified color
+    and transparency level (alpha). It creates a semi-transparent overlay for each 
+    mask, highlighting detected regions such as text or lines. The result is a 
+    visually interpretable image showing the detected areas.
 
     Args:
-        image (np.ndarray): The input image in PIL format.
-        masks (torch.Tensor): A tensor of shape (N, H, W) containing binary masks (0 or 1).
-        labels_indices (torch.Tensor): A tensor of shape (N) containing label indices.
-        label_map (dict): A dictionary mapping label indices to label names.
-        color_map (dict): A dictionary mapping label names to colors (BGR format).
-        only_text (bool, optional): If True, only masks corresponding to labels containing "Text" will be drawn. Defaults to False.
+        image (np.ndarray): The input image in BGR format (as used by OpenCV).
+        masks (torch.Tensor): Tensor of shape (N, H, W), where each mask represents 
+            a binary segmentation map for a detected instance. Non-zero pixels are 
+            treated as part of the mask.
+
+    Keyword Args:
+        color (Tuple[int, int, int], optional): BGR color applied to the mask overlay. 
+            Defaults to (0, 0, 255) (red).
+        alpha (float, optional): Transparency factor for blending the mask overlay with 
+            the original image. Must be in the range [0.0, 1.0]. Defaults to 0.4.
 
     Returns:
-        np.ndarray: The image with segmentation masks applied.
+        np.ndarray: A copy of the input image with all masks blended as transparent overlays.
     """
+  
+    # Initialize optional parameters
+    color = kwargs.get("color", (0, 0 ,255))
+    alpha = kwargs.get("alpha", 0.4)
+
+
     copied_image = image.copy()
     masks = masks.numpy()
     
@@ -78,21 +120,12 @@ def draw_masks(image: np.ndarray, masks: torch.Tensor, labels_indices: torch.Ten
     
     for i, mask in enumerate(masks):
         
-        if label_map!=None and labels_indices!=None:
-        
-            label = label_map.get(int(labels_indices[i]), "Unknown")
-
         mask = mask.astype(np.uint8) * 255  # Convert mask to binary (0 or 255)
-        
-        if color_map==None:
-            color = tuple(random.choices(range(256), k=3))
-        else:
-            color = color_map.get(label, (255, 255, 255))  # Default to white (BGR)
         
         # Apply mask with transparency
         mask_overlay[mask > 0] = color
     
     # Blend original image with mask overlay
-    copied_image = cv2.addWeighted(copied_image, 0.6, mask_overlay, 0.4, 0)
+    copied_image = cv2.addWeighted(copied_image, 1-alpha, mask_overlay, alpha, 0)
     
     return copied_image
