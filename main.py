@@ -25,7 +25,7 @@ def main(args):
     text_detector = TextDetector(config_path=text_detector_config_path,
                                  model_path=text_detector_path,
                                  confidence_threshold=args.text_confidence_threshold,
-                                 nms_threshold=0.7,
+                                 nms_threshold=1.0,
                                  device=args.device)
     logger.info("Text Detector is Loaded.")   
     
