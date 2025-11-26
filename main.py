@@ -72,34 +72,36 @@ def main(args):
                                                               overlap_threshold = args.line_overlap_threshold)
     logger.info("PostProcessed Line Detections.")
 
-
     raw_texts = draw_bboxes(image,
-                            text_detections['bboxes'])                                           
-    
+                            text_detections['bboxes'],)                                           
+
     filtered_texts_by_nms = draw_bboxes(image,
                                         filtered_detections_by_nms['bboxes'],                        
                                         scores = filtered_detections_by_nms['scores'],
-                                        class_name = "Text")    
+                                        class_name = "Text")
     filtered_texts_by_nms = draw_masks(filtered_texts_by_nms,
                                        filtered_detections_by_nms['masks'])
+    
     
     postprocessed_texts = draw_bboxes(image,
                                       postprocessed_text_detections['bboxes'],
                                       class_name = "Text")   
-     
-    postprocessed_lines = draw_bboxes(image,
-                                      postprocessed_line_detections['bboxes'],
-                                      scores = postprocessed_line_detections['scores'],
-                                      class_name = "Line")
-    postprocessed_lines = draw_masks(postprocessed_lines,
-                                       postprocessed_line_detections['masks'])
+
+    postprocessed_lines_with_masks = draw_masks(image,
+                                     postprocessed_line_detections['masks'],
+                                     color="randomly")
+    
+    postprocessed_lines_with_bboxes = draw_bboxes(image,
+                                     postprocessed_line_detections['bboxes'],
+                                     color="randomly")
     
     # Save results
     format = '.png'
     mmcv.imwrite(raw_texts, f"raw_texts{format}")
     mmcv.imwrite(filtered_texts_by_nms, f"filtered_texts_by_nms{format}")
     mmcv.imwrite(postprocessed_texts, f"postprocessed_texts{format}")
-    mmcv.imwrite(postprocessed_lines, f"postprocessed_lines{format}")
+    mmcv.imwrite(postprocessed_lines_with_masks, f"postprocessed_lines_with_masks{format}")
+    mmcv.imwrite(postprocessed_lines_with_bboxes, f"postprocessed_lines_with_bboxes{format}")
 
     end_time = time()
 
