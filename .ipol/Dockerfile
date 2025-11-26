@@ -21,7 +21,7 @@ COPY . .
 RUN mkdir -p $bin/models
 
 RUN wget -O ${bin}/models/TextDetector.pth "https://www.dropbox.com/scl/fi/5o5f64gs9ofa3tzcp3krf/TextDetector.pth?rlkey=kuqhfqf5s4ubismt4fqs2dqax&st=6suq6o4d&dl=1"
-RUN wget -O ${bin}/models/LineDetector.pth "https://www.dropbox.com/scl/fi/audkhbmmo88s34elwd4ok/LineDetector.pth?rlkey=o7bgqmhqvnmzp0nm6k0e50k1m&st=ozvw4j8j&dl=1"
+RUN wget -O ${bin}/models/LineDetector.pth "https://www.dropbox.com/scl/fi/zokwpfc88dshr69fj95oq/LineDetector.pth?rlkey=7qvh3lit71o0pfx1d242gpfsw&st=0uh7ut7x&dl=1"
 
 # the execution will happen in the folder /workdir/exec
 # it will be created by IPOL
