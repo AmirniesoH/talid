@@ -1,6 +1,6 @@
 import torch
 from PIL import Image, ImageStat, ImageDraw
-from typing import List, Tuple, Dict
+from typing import List, Tuple
 import numpy as np
 from torchvision.ops.boxes import box_iou
 from mmcv.ops.nms import batched_nms 
@@ -431,3 +431,57 @@ def apply_nms(bboxes:torch.Tensor,
     bboxes, filtered_indices = batched_nms(bboxes, scores, label_indices, dict(iou_threshold=iou_threshold, type='nms'))
 
     return filtered_indices 
+
+def identify_conflict_masks_by_overlap(masks: torch.Tensor, overlap_threshold: float) -> torch.Tensor:
+    """
+    Identify conflict masks based on excessive overlap with other masks.
+
+    This function analyzes a set of predicted segmentation masks and determines
+    which ones exhibit inconsistent or excessive overlap with the others. For each
+    mask, the algorithm computes how many of its pixels fall inside regions where 
+    multiple active masks overlap. Dividing this value by the mask's total area 
+    yields an overlap ratio. Masks whose overlap ratio exceeds the given threshold 
+    are marked as conflicts, and the process repeats iteratively until no remaining 
+    mask violates the threshold.
+
+    This behaves like a lightweight watershed-style refinement, identifying masks 
+    that are over-merged, fragmented, or generally inconsistent based on their 
+    overlap patterns.
+
+    Args:
+        masks (torch.Tensor): Boolean or binary tensor of shape (N, H, W) containing 
+            N segmentation masks.
+        overlap_threshold (float): Threshold applied to the overlap ratio. Masks 
+            whose ratio exceeds this value are considered conflict masks.
+
+    Returns:
+        torch.Tensor: Boolean tensor of shape (N,) indicating which masks are 
+            retained (`True`) and which ones are identified as conflicts (`False`). 
+            This output can be used to filter the original `masks` tensor.
+    """
+
+    filtered_indices = torch.ones(len(masks), dtype=torch.bool)
+
+    while True:
+        
+        filtered_masks = masks[filtered_indices]                                
+        
+        aggregated_mask = filtered_masks.sum(dim=0)                   
+
+        overlap_maps = aggregated_mask.unsqueeze(0) * filtered_masks        
+
+        filtered_masks_areas = filtered_masks.sum(dim=(1, 2))                   
+        overlapping_pixels_counts = (overlap_maps > 1).sum(dim=(1, 2))                   
+
+        overlap_ratios = overlapping_pixels_counts.float() / filtered_masks_areas.float()                 # (K,)
+
+        max_overlap_ratio, index_of_max_overlap_ratio = overlap_ratios.max(dim=0)
+
+        if max_overlap_ratio > overlap_threshold:
+            true_indices = torch.nonzero(filtered_indices).flatten()
+            selected_index_to_remove = true_indices[index_of_max_overlap_ratio]
+            filtered_indices[selected_index_to_remove] = False
+        else:
+            break
+
+    return filtered_indices
