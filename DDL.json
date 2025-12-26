@@ -50,7 +50,7 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 0.4,
+            "default": 0.5,
             "max": 1,
             "min": 0,
             "step": 0.001
@@ -63,7 +63,7 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 0.85,
+            "default": 0.80,
             "max": 1,
             "min": 0,
             "step": 0.001
@@ -102,7 +102,7 @@
          "type": "range",
          "visible": "params.parameters==1",
          "values": {
-            "default": 0.8,
+            "default": 0.7,
             "max": 1,
             "min": 0,
             "step": 0.001
