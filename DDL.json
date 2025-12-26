@@ -96,8 +96,8 @@
          }
       },
       {
-         "id": "line_nms_threshold",
-         "label": "Line NMS Threshold",
+         "id": "line_iou_threshold",
+         "label": "Line IOU Threshold",
          "comments": "Threshold used during Non-Maximum Suppression (NMS) to filter overlapping bounding boxes.",
          "type": "range",
          "visible": "params.parameters==1",

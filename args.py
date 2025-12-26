@@ -19,7 +19,7 @@ def make_parser():
     parser.add_argument("--line_confidence_threshold", type=float, default=0.1, help="confidence threshold for line detection")
     
     # Postprocessing parameters for layout detection
-    parser.add_argument("--line_nms_threshold", type=float, default=0.5, help="NMS threshold")
+    parser.add_argument("--line_iou_threshold", type=float, default=0.5, help="IOU threshold to NMS algorithm")
     parser.add_argument("--line_overlap_threshold", type=float, default=0.8, help="overlap threshold to drop high overlap bboxes")
 
     parser.add_argument("--device", default="cpu", type=str, help="device to run our model, can either be cpu or gpu",)
