@@ -32,7 +32,7 @@ def main(args):
     line_detector = LineDetector(config_path=line_detector_config_path,
                                  model_path=line_detector_path,
                                  confidence_threshold=args.line_confidence_threshold,
-                                 nms_threshold=args.line_nms_threshold,
+                                 nms_threshold=args.line_iou_threshold,
                                  device=args.device)
     logger.info("Line Detector is Loaded.")
 
