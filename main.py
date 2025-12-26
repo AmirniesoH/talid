@@ -43,7 +43,7 @@ def main(args):
     logger.info("Predicted Text Detections.")
 
     filtered_detections_by_nms = text_detector.filter_detections_by_nms(text_detections,
-                                                                  args.text_nms_threshold)        
+                                                                  args.text_iou_threshold)        
     logger.info("Applied NMS for the Text Detections.")
 
     postprocessed_text_detections= text_detector.postprocess(image, 
