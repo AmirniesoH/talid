@@ -1,168 +1,167 @@
 {
-   "general": {
-      "demo_title": "Text Analysis",
-      "requirements": "docker"
-   },
-   "build": {
-      "url": "git@github.com:AmirniesoH/Text_Analysis.git",
-      "rev": "origin/main",
-      "dockerfile": ".ipol/Dockerfile"
-   },
-   "inputs": [
-      {
-         "description": "input",
-         "max_pixels": "5000*5000",
-         "dtype": "x8i",
-         "ext": ".png",
-         "type": "image",
-         "forbid_preprocess": true
+  "general": {
+    "demo_title": "A Two-Stage Method for Text and Line Detection",
+    "requirements": "docker"
+  },
+  "build": {
+    "url": "git@github.com:AmirniesoH/Text_Analysis.git",
+    "rev": "origin/main",
+    "dockerfile": ".ipol/Dockerfile"
+  },
+  "inputs": [
+    {
+      "description": "input",
+      "max_pixels": "3000*3000",
+      "dtype": "x8i",
+      "ext": ".png",
+      "type": "image",
+      "forbid_preprocess": false
+    }
+  ],
+  "params": [
+    {
+      "id": "parameters",
+      "label": "Parameters",
+      "comments": "If set to Advanced, the user can configure custom parameters. Otherwise, default settings will be applied.",
+      "type": "selection_collapsed",
+      "default_value": 0,
+      "values": {
+        "Default": 0,
+        "Advanced": 1
       }
-   ],
-   "params": [
-      {
-         "id": "parameters",
-         "label": "Parameters",
-         "comments": "If set to Advanced, the user can configure custom parameters. Otherwise, default settings will be applied.",
-         "type": "selection_collapsed",
-         "default_value": 0,
-         "values": {
-            "Default": 0,
-            "Advanced": 1
-         }
-      },
-      {
-         "id": "text_confidence_threshold",
-         "label": "Text Confidence Threshold",
-         "comments": "Minimum confidence score required to classify a detection as valid.",
-         "type": "range",
-         "visible": "params.parameters==1",
-         "values": {
-            "default": 0.3,
-            "max": 1,
-            "min": 0.001,
-            "step": 0.001
-         }
-      },
-      {
-         "id": "text_iou_threshold",
-         "label": "Text IOU Threshold",
-         "comments": "Intersection over Union (IOU) threshold to group and merge similar bounding boxes.",
-         "type": "range",
-         "visible": "params.parameters==1",
-         "values": {
-            "default": 0.5,
-            "max": 1,
-            "min": 0,
-            "step": 0.001
-         }
-      },
-      {
-         "id": "text_overlap_threshold",
-         "label": "Text Overlap Threshold",
-         "comments": "Threshold for removing bounding boxes with excessive overlap.",
-         "type": "range",
-         "visible": "params.parameters==1",
-         "values": {
-            "default": 0.80,
-            "max": 1,
-            "min": 0,
-            "step": 0.001
-         }
-      },
-      {
-         "id": "line_confidence_threshold",
-         "label": "Line Confidence Threshold",
-         "comments": "Minimum confidence score required to classify a detection as valid.",
-         "type": "range",
-         "visible": "params.parameters==1",
-         "values": {
-            "default": 0.3,
-            "max": 1,
-            "min": 0.001,
-            "step": 0.001
-         }
-      },
-      {
-         "id": "line_iou_threshold",
-         "label": "Line IOU Threshold",
-         "comments": "Threshold used during Non-Maximum Suppression (NMS) to filter overlapping bounding boxes.",
-         "type": "range",
-         "visible": "params.parameters==1",
-         "values": {
-            "default": 0.5,
-            "max": 1,
-            "min": 0,
-            "step": 0.001
-         }
-      },
-      {
-         "id": "line_overlap_threshold",
-         "label": "Line Overlap Threshold",
-         "comments": "Threshold for removing masks with excessive overlap.",
-         "type": "range",
-         "visible": "params.parameters==1",
-         "values": {
-            "default": 0.7,
-            "max": 1,
-            "min": 0,
-            "step": 0.001
-         }
+    },
+    {
+      "id": "text_confidence_threshold",
+      "label": "Text Confidence Threshold",
+      "comments": "Minimum confidence score required to classify a detection as valid.",
+      "type": "range",
+      "visible": "params.parameters==1",
+      "values": {
+        "default": 0.3,
+        "max": 1,
+        "min": 0.05,
+        "step": 0.01
       }
-   ],
-   "results": [
-      {
-         "type": "gallery",
-         "contents": {
-            "Input": {
-               "img": "input_0.png"
-            },
-            "Raw Text Detections": {
-               "img": "raw_texts.png"
-            },
-            "Filtered Text Detections By NMS": {
-               "img": "filtered_texts_by_nms.png"
-            },
-            "Postprocessed Text Detections": {
-               "img": "postprocessed_texts.png"
-            },
-            "Postprocessed Line Detections With Masks": {
-               "img": "postprocessed_lines_with_masks.png"
-            },
-             "Postprocessed Line Detections With BBoxes": {
-               "img": "postprocessed_lines_with_bboxes.png"
-            }
-         }
-      },
-      {
-         "type": "text_file",
-         "contents": "stdout.txt",
-         "label": "<h3>Additional Info</h3>"
+    },
+    {
+      "id": "text_iou_threshold",
+      "label": "Text IOU Threshold",
+      "comments": "Intersection over Union (IOU) threshold to group and merge similar bounding boxes.",
+      "type": "range",
+      "visible": "params.parameters==1",
+      "values": {
+        "default": 0.5,
+        "max": 1,
+        "min": 0,
+        "step": 0.01
       }
-   ],
-   "archive": {
-      "enable_reconstruct": true,
-      "files": {
-         "input_0.png": "Input image",
-         "raw_texts.png": "Raw Text Detections",
-         "filtered_texts_by_nms.png": "Filtered Text Detections By NMS",
-         "postprocessed_texts.png": "Postprocessed Text Detections",
-         "postprocessed_lines.png": "Postprocessed Line Detections With Masks",
-         "postprocessed_lines_with_bboxes.png":"Postprocessed Line Detections With BBoxes"
-      },
-      "info": {
-         "run_time": "run time"
-      },
-      "params": [
-         "parameters",
-         "text_confidence_threshold",
-         "text_iou_threshold",
-         "text_variance_threshold",
-         "text_overlap_threshold",
-         "line_confidence_threshold",
-         "line_nms_threshold",
-         "line_overlap_threshold"
-      ],
-      "stdout.txt": "additional_info_file"
-   },
-   "run": "python $bin/main.py --input $input_0  --text_confidence_threshold $text_confidence_threshold --text_nms_threshold $text_nms_threshold --text_iou_threshold $text_iou_threshold --text_variance_threshold $text_variance_threshold --text_overlap_threshold $text_overlap_threshold --line_confidence_threshold $line_confidence_threshold --line_nms_threshold $line_nms_threshold --line_overlap_threshold $line_overlap_threshold"
+    },
+    {
+      "id": "text_overlap_threshold",
+      "label": "Text Overlap Threshold",
+      "comments": "Threshold for removing bounding boxes with excessive overlap.",
+      "type": "range",
+      "visible": "params.parameters==1",
+      "values": {
+        "default": 0.8,
+        "max": 1,
+        "min": 0,
+        "step": 0.01
+      }
+    },
+    {
+      "id": "line_confidence_threshold",
+      "label": "Line Confidence Threshold",
+      "comments": "Minimum confidence score required to classify a detection as valid.",
+      "type": "range",
+      "visible": "params.parameters==1",
+      "values": {
+        "default": 0.3,
+        "max": 1,
+        "min": 0.05,
+        "step": 0.01
+      }
+    },
+    {
+      "id": "line_iou_threshold",
+      "label": "Line IOU Threshold",
+      "comments": "Threshold used during Non-Maximum Suppression (NMS) to filter overlapping bounding boxes.",
+      "type": "range",
+      "visible": "params.parameters==1",
+      "values": {
+        "default": 0.3,
+        "max": 1,
+        "min": 0,
+        "step": 0.01
+      }
+    },
+    {
+      "id": "line_overlap_threshold",
+      "label": "Line Overlap Threshold",
+      "comments": "Threshold for removing masks with excessive overlap.",
+      "type": "range",
+      "visible": "params.parameters==1",
+      "values": {
+        "default": 0.7,
+        "max": 1,
+        "min": 0,
+        "step": 0.01
+      }
+    }
+  ],
+  "results": [
+    {
+      "type": "gallery",
+      "contents": {
+        "Input": {
+          "img": "input_0.png"
+        },
+        "Raw Text Detections": {
+          "img": "raw_texts.png"
+        },
+        "Filtered Text Detections By NMS": {
+          "img": "filtered_texts_by_nms.png"
+        },
+        "Postprocessed Text Detections": {
+          "img": "postprocessed_texts.png"
+        },
+        "Postprocessed Line Detections With Masks": {
+          "img": "postprocessed_lines_with_masks.png"
+        },
+        "Postprocessed Line Detections With BBoxes": {
+          "img": "postprocessed_lines_with_bboxes.png"
+        }
+      }
+    },
+    {
+      "type": "text_file",
+      "contents": "stdout.txt",
+      "label": "<h3>Additional Info</h3>"
+    }
+  ],
+  "archive": {
+    "enable_reconstruct": true,
+    "files": {
+      "input_0.png": "Input image",
+      "raw_texts.png": "Raw Text Detections",
+      "filtered_texts_by_nms.png": "Filtered Text Detections By NMS",
+      "postprocessed_texts.png": "Postprocessed Text Detections",
+      "postprocessed_lines.png": "Postprocessed Line Detections With Masks",
+      "postprocessed_lines_with_bboxes.png": "Postprocessed Line Detections With BBoxes"
+    },
+    "info": {
+      "run_time": "run time"
+    },
+    "params": [
+      "parameters",
+      "text_confidence_threshold",
+      "text_iou_threshold",
+      "text_overlap_threshold",
+      "line_confidence_threshold",
+      "line_nms_threshold",
+      "line_overlap_threshold"
+    ],
+    "stdout.txt": "additional_info_file"
+  },
+  "run": "python $bin/main.py --input $input_0  --text_confidence_threshold $text_confidence_threshold --text_iou_threshold $text_iou_threshold --text_overlap_threshold $text_overlap_threshold --line_confidence_threshold $line_confidence_threshold --line_iou_threshold $line_iou_threshold --line_overlap_threshold $line_overlap_threshold"
 }
