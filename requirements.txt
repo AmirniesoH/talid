@@ -1,12 +1,11 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.1.0+cpu
-torchvision==0.16.0+cpu
+# PyTorch is installed separately (see "Installation" in README.md).
+contourpy==1.1.0
 openmim>=0.0.0
 mmengine>=0.0.0
 wheel>=0.0.0
 numpy<2.0.0,>=1.0.0
 opencv-contrib-python-headless==4.10.0.84
 
+# Pre-built MMCV wheels for PyTorch 2.1 (CPU)
 --find-links https://download.openmmlab.com/mmcv/dist/cpu/torch2.1/index.html
 mmcv==2.1.0
-
