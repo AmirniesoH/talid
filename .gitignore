@@ -231,9 +231,17 @@ venv.bak/
 # Explicitly include the specific JSON file
 !DDL.json
 
+# Explicitly include the README images
+!/assets/**/*.png
+!/assets/**/*.jpg
+
 
 Miniconda3-latest-Linux-x86_64.sh
 Miniconda3-latest-Linux-x86_64.sh.1
+
+
+# macOS
+.DS_Store
 
 
 __pycache__
