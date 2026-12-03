@@ -21,8 +21,8 @@
 [Usage](#usage) •
 [Parameters](#parameters) •
 [Dataset](#dataset) •
-[Citation](#citation) •
-[License](#license)
+[License](#license) •
+[Citation](#citation)
 
 </div>
 
@@ -202,21 +202,6 @@ The GitHub repository linked above is the dataset's documentation page. The data
 
 The dataset is not distributed in this repository. Its annotations are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and its images under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See the full terms of use ([English](https://github.com/camilomarino/ocr_berrutti_dataset/blob/main/docs/license_en.pdf), [Spanish](https://github.com/camilomarino/ocr_berrutti_dataset/blob/main/docs/license_es.pdf)). No endorsement by Universidad de la República is implied.
 
-## Citation
-
-If you use TALiD in your research, please cite:
-
-<!-- TODO: add volume, pages, and DOI once the article is published. -->
-```bibtex
-@article{komeili2026talid,
-  title   = {A Two-Stage Method for Text and Line Detection},
-  author  = {Komeili, Amir-Hosein and Rajaei, Boshra and Morel, Jean-Michel},
-  journal = {Image Processing On Line},
-  year    = {2026},
-  note    = {To appear}
-}
-```
-
 ## Acknowledgements
 
 We sincerely thank Zahra Rajaei for her valuable assistance during this research, particularly for her contributions to the related work review and the preparation of the paper's introduction.
@@ -239,3 +224,18 @@ The components of this repository are licensed separately:
 | Example images (`assets/examples/`) and animation (`assets/figures/pipeline.gif`) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), page images © Universidad de la República |
 | OCR Berrutti Dataset (not included) | Annotations [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), images [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | Bundled [MMDetection](mmdetection/) | [Apache License 2.0](mmdetection/LICENSE) |
+
+## Citation
+
+If you use TALiD in your research, please cite:
+
+<!-- TODO: add volume, pages, and DOI once the article is published. -->
+```bibtex
+@article{komeili2026talid,
+  title   = {A Two-Stage Method for Text and Line Detection},
+  author  = {Komeili, Amir-Hosein and Rajaei, Boshra and Morel, Jean-Michel},
+  journal = {Image Processing On Line},
+  year    = {2026},
+  note    = {To appear}
+}
+```
