@@ -4,7 +4,7 @@
     "requirements": "docker"
   },
   "build": {
-    "url": "git@github.com:AmirniesoH/Text_Analysis.git",
+    "url": "git@github.com:AmirniesoH/talid.git",
     "rev": "origin/main",
     "dockerfile": ".ipol/Dockerfile"
   },
