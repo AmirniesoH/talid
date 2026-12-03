@@ -78,8 +78,8 @@ The article link and DOI will be added here when the paper is published.
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/AmirniesoH/Text_Analysis.git
-cd Text_Analysis
+git clone https://github.com/AmirniesoH/talid.git
+cd talid
 ```
 
 ### 2. Create an environment and install
